@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flavoria | Where Every Dish Tells a Story</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* === VARIABLES & RESET === */
+        :root {
+            --bg-dark: #0A0A0F;
+            --bg-card: #141418;
+            --accent-burgundy: #8B0000;
+            --accent-gold: #D4AF37;
+            --accent-ember: #FF6B35;
+            --text-cream: #F5F0E8;
+            --text-muted: rgba(245, 240, 232, 0.4);
+            --glass-bg: rgba(10, 10, 15, 0.95);
+            --glass-border: rgba(212, 175, 55, 0.1);
+            
+            --font-display: 'Playfair Display', serif;
+            --font-body: 'Inter', sans-serif;
+            --font-accent: 'Cormorant Garamond', serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-cream);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4, h5, .logo {
+            font-family: var(--font-display);
+            font-weight: 600;
+        }
+
+        button, a {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        a {
+            color: var(--text-cream);
+            text-decoration: none;
+        }
+        
+        input, select, textarea {
+            font-family: var(--font-body);
+            outline: none;
+            border: none;
+        }
+
+        /* === UTILITIES === */
+        .gold-text {
+            background: linear-gradient(to right, var(--accent-gold), var(--accent-ember), var(--accent-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            font-style: italic;
+            font-weight: bold;
+        }
+        
+        .gold-border-focus:focus {
+            border-bottom: 2px solid var(--accent-gold);
+        }
+
+        .gold-btn {
+            background: var(--accent-gold);
+            color: var(--bg-dark);
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 0;
+            font-family: var(--font-body);
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .gold-btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+        }
+
+        .outline-btn {
+            background: transparent;
+            color: var(--accent-gold);
+            padding: 1rem 2.5rem;
+            border: 1px solid var(--accent-gold);
+            border-radius: 0;
+            font-family: var(--font-body);
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+        }
+        
+        .outline-btn:hover {
+            background: rgba(212, 175, 55, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .hide {
+            display: none !important;
+        }
+
+        /* Ripple Effect */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            animation: ripple-anim 0.6s linear;
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+        @keyframes ripple-anim {
+            to { transform: scale(4); opacity: 0; }
+        }
+
+        /* === COMPONENTS === */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 0;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .recipe-card {
+            background: rgba(20, 20, 24, 0.65);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 175, 55, 0.12);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            border-radius: 0;
+            height: 100%;
+        }
+        .recipe-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-gold);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(212, 175, 55, 0.05);
+        }
+        .recipe-card .img-area {
+            width: 100%;
+            height: 190px;
+            background: linear-gradient(135deg, var(--accent-burgundy), #1a0101);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            position: relative;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .recipe-card:hover .img-area {
+            transform: scale(1.05);
+        }
+        .recipe-card .content {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            flex-grow: 1;
+        }
+        .recipe-card .title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            line-height: 1.3;
+            margin-bottom: 0;
+            color: var(--text-cream);
+            transition: color 0.3s;
+            font-weight: 600;
+        }
+        .recipe-card:hover .title {
+            color: var(--accent-gold);
+        }
+        .recipe-card .meta {
+            display: flex;
+            justify-content: flex-start;
+            gap: 1rem;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent-gold);
+            font-family: var(--font-body);
+            font-weight: 500;
+        }
+        .recipe-card .meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .recipe-card .tags {
+            display: flex;
+            gap: 0.4rem;
+            margin-bottom: 0px;
+            flex-wrap: wrap;
+        }
+        .tag-pill {
+            background: rgba(212, 175, 55, 0.08);
+            color: var(--accent-gold);
+            font-size: 9px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(212, 175, 55, 0.15);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-family: var(--font-body);
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .recipe-card:hover .tag-pill {
+            background: rgba(212, 175, 55, 0.15);
+            border-color: rgba(212, 175, 55, 0.3);
+        }
+
+        /* Home Page Featured Card Styles (Tonight's Obsessions) */
+        .home-featured-card {
+            background: rgba(20, 20, 24, 0.5);
+            border: 1px solid rgba(212, 175, 55, 0.08);
+            display: flex;
+            gap: 1.25rem;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            margin-bottom: 0.75rem;
+            backdrop-filter: blur(5px);
+        }
+        .home-featured-card:hover {
+            border-color: rgba(212, 175, 55, 0.35);
+            background: rgba(20, 20, 24, 0.85);
+            transform: translateX(4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+        .home-featured-card .img-area {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--accent-burgundy), #170101);
+            font-size: 2.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border-radius: 0;
+            transition: all 0.4s ease;
+        }
+        .home-featured-card:hover .img-area {
+            transform: scale(1.06) rotate(3deg);
+        }
+        .home-featured-card .content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 0.25rem;
+            flex-grow: 1;
+        }
+        .home-featured-card .title {
+            font-family: var(--font-display);
+            font-size: 1.125rem;
+            color: var(--text-cream);
+            margin: 0;
+            transition: color 0.3s;
+            font-weight: 500;
+        }
+        .home-featured-card:hover .title {
+            color: var(--accent-gold);
+        }
+        .home-featured-card .meta {
+            display: flex;
+            gap: 0.75rem;
+            font-size: 9.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(245, 240, 232, 0.5);
+            font-family: var(--font-body);
+        }
+        .home-featured-card .tags {
+            display: flex;
+            gap: 0.4rem;
+            margin-top: 0.25rem;
+            flex-wrap: wrap;
+        }
+        .home-featured-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        /* === SPLASH SCREEN === */
+        #splash-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 1.5s ease-in-out;
+            perspective: 1000px;
+            overflow: hidden;
+        }
+
+        .splash-bg {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, #1a0a0a 0%, #000 100%);
+            animation: slowPulse 8s ease-in-out infinite alternate;
+        }
+        
+        .cinematic-steam, .cinematic-embers {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        .splash-content {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .ramen-3d-wrapper {
+            perspective: 1200px;
+            width: 240px;
+            height: 240px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            opacity: 0;
+            transform: translateY(40px) scale(0.9);
+            animation: ramen3DReveal 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            position: relative;
+            z-index: 15;
+            user-select: none;
+        }
+
+        .ramen-3d-card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateX(25deg) rotateY(-15deg);
+            transition: transform 0.2s cubic-bezier(0.25, 0.61, 0.35, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ramen-3d-shadow {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.7);
+            filter: blur(18px);
+            transform: translateZ(-50px) rotateX(90deg);
+            pointer-events: none;
+        }
+
+        .ramen-3d-bowl {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #9E1B1B, #410707 70%, #170202);
+            border: 6px solid var(--accent-gold);
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.6),
+                inset 0 12px 30px rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-style: preserve-3d;
+            transform: translateZ(0px);
+        }
+
+        .bowl-stripe {
+            position: absolute;
+            inset: 12px;
+            border: 2px dashed rgba(212, 175, 55, 0.35);
+            border-radius: 50%;
+            transform: translateZ(-2px);
+        }
+
+        .bowl-rim-shine {
+            position: absolute;
+            inset: 0px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            pointer-events: none;
+            transform: translateZ(2px);
+        }
+
+        .ramen-3d-soup {
+            position: absolute;
+            inset: 8px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #F5C673, #D48C41 60%, #4D2005 100%);
+            box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.7);
+            transform: translateZ(18px);
+            transform-style: preserve-3d;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .soup-swirl {
+            position: absolute;
+            inset: -20px;
+            border-radius: 50%;
+            background: repeating-radial-gradient(circle, transparent, rgba(212, 175, 55, 0.05) 12px, transparent 24px);
+            opacity: 0.7;
+            animation: soupSwirling 25s linear infinite;
+        }
+
+        .ramen-3d-noodles {
+            position: absolute;
+            inset: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #F8C85C;
+            font-size: 2.5rem;
+            line-height: 0.75;
+            opacity: 0.85;
+            transform: translateZ(8px) rotate(12deg);
+            font-weight: bold;
+            letter-spacing: -2px;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+
+        .ramen-3d-topping {
+            position: absolute;
+            font-size: 2rem;
+            filter: drop-shadow(0 6px 8px rgba(0,0,0,0.45));
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .ramen-3d-topping.egg-1 {
+            left: 32px;
+            top: 38px;
+            transform: translateZ(28px) rotate(-18deg);
+            font-size: 2.4rem;
+            animation: gentleWiggle1 6s ease-in-out infinite alternate;
+        }
+
+        .ramen-3d-topping.naruto {
+            right: 36px;
+            top: 36px;
+            transform: translateZ(32px) rotate(40deg);
+            font-size: 2.1rem;
+            animation: gentleWiggle2 7s ease-in-out infinite alternate;
+        }
+
+        .ramen-3d-topping.beef {
+            left: 36px;
+            bottom: 36px;
+            transform: translateZ(24px) rotate(8deg);
+            font-size: 2.3rem;
+            animation: gentleWiggle1 5s ease-in-out infinite alternate-reverse;
+        }
+
+        .ramen-3d-topping.onion-1 {
+            right: 54px;
+            bottom: 36px;
+            transform: translateZ(22px) rotate(-30deg);
+            font-size: 1.5rem;
+        }
+
+        .ramen-3d-topping.onion-2 {
+            right: 32px;
+            bottom: 58px;
+            transform: translateZ(26px) rotate(24deg);
+            font-size: 1.3rem;
+        }
+
+        .ramen-3d-topping.chili {
+            left: 84px;
+            top: 84px;
+            transform: translateZ(35px) rotate(75deg);
+            font-size: 1.4rem;
+        }
+
+        .ramen-3d-chopsticks {
+            position: absolute;
+            font-size: 3.4rem;
+            top: -20px;
+            right: -15px;
+            transform: translateZ(50px) rotate(-35deg) scaleX(-1);
+            filter: drop-shadow(-10px 15px 8px rgba(0,0,0,0.5));
+            animation: chopsticksFloat 5s ease-in-out infinite alternate;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .ramen-3d-steam-emit {
+            position: absolute;
+            inset: 0;
+            transform-style: preserve-3d;
+            pointer-events: none;
+        }
+
+        .ramen-3d-steam-emit span {
+            position: absolute;
+            bottom: 30%;
+            width: 8px;
+            height: 30px;
+            background: linear-gradient(to top, transparent, rgba(255, 255, 255, 0.08), transparent);
+            border-radius: 50%;
+            filter: blur(8px);
+            transform-style: preserve-3d;
+            animation: customSteamRise 4s linear infinite;
+        }
+
+        .ramen-3d-steam-emit span:nth-child(1) { left: 40%; animation-delay: 0s; --drift: -15px; }
+        .ramen-3d-steam-emit span:nth-child(2) { left: 50%; animation-delay: 1.5s; --drift: 15px; }
+        .ramen-3d-steam-emit span:nth-child(3) { left: 60%; animation-delay: 3s; --drift: -8px; }
+
+        @keyframes ramen3DReveal {
+            from { opacity: 0; transform: translateY(60px) scale(0.85); filter: blur(10px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        @keyframes soupSwirling {
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes gentleWiggle1 {
+            0% { transform: translateZ(28px) rotate(-18deg) translateY(0); }
+            100% { transform: translateZ(28px) rotate(-12deg) translateY(-2px); }
+        }
+
+        @keyframes gentleWiggle2 {
+            0% { transform: translateZ(32px) rotate(40deg) translateY(0); }
+            100% { transform: translateZ(32px) rotate(48deg) translateY(-3px); }
+        }
+
+        @keyframes chopsticksFloat {
+            0% { transform: translateZ(50px) rotate(-35deg) scaleX(-1) translateY(0) translateX(0); }
+            100% { transform: translateZ(50px) rotate(-31deg) scaleX(-1) translateY(-6px) translateX(-3px); }
+        }
+
+        @keyframes customSteamRise {
+            0% { transform: translateZ(20px) translateY(0) scaleY(1); opacity: 0; }
+            30% { opacity: 0.7; }
+            70% { opacity: 0.3; }
+            100% { transform: translateZ(100px) translateY(-80px) translateX(var(--drift)) scaleY(2); opacity: 0; }
+        }
+
+        .cinematic-logo {
+            font-size: 5rem;
+            letter-spacing: 0.15em;
+            text-shadow: 0 4px 30px rgba(212, 175, 55, 0.3);
+            text-transform: uppercase;
+            font-style: italic;
+            opacity: 0;
+            transform: scale(0.9);
+            filter: blur(10px);
+            animation: cinematicReveal 3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s forwards;
+            background: linear-gradient(to right, var(--accent-gold), var(--accent-ember), var(--accent-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0;
+        }
+
+        .cinematic-line {
+            width: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.8), transparent);
+            margin: 1.5rem 0;
+            opacity: 0;
+            animation: expandLine 2s ease-out 2s forwards;
+        }
+
+        .cinematic-tagline {
+            font-family: var(--font-body);
+            font-style: normal;
+            font-size: 0.875rem;
+            color: rgba(245, 240, 232, 0.6);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: simpleFadeUp 2s ease-out 2.5s forwards;
+        }
+
+        .ember {
+            position: absolute;
+            bottom: -10px;
+            border-radius: 50%;
+            background: radial-gradient(circle at center, var(--accent-ember) 0%, var(--accent-gold) 40%, transparent 100%);
+            filter: blur(1px);
+            opacity: 0;
+            mix-blend-mode: screen;
+        }
+
+        .steam {
+            position: absolute;
+            bottom: -20%;
+            border-radius: 50%;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.03) 0%, transparent 70%);
+            filter: blur(30px);
+            opacity: 0;
+            mix-blend-mode: screen;
+        }
+
+        @keyframes cinematicReveal {
+            from { opacity: 0; transform: scale(0.9) translateY(20px); filter: blur(15px); }
+            to { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+        }
+        @keyframes expandLine {
+            from { width: 0; opacity: 0; }
+            to { width: 250px; opacity: 0.6; }
+        }
+        @keyframes simpleFadeUp {
+            from { opacity: 0; transform: translateY(20px); filter: blur(5px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        @keyframes slowPulse {
+            from { opacity: 0.7; transform: scale(1); }
+            to { opacity: 1; transform: scale(1.05); }
+        }
+        @keyframes emberRise {
+            0% { transform: translateY(0) rotate(0deg) scale(0.5); opacity: 0; }
+            20% { opacity: 0.8; }
+            80% { opacity: 0.4; }
+            100% { transform: translateY(-100vh) rotate(360deg) scale(1.5); opacity: 0; }
+        }
+        @keyframes steamRise {
+            0% { transform: translateY(0) scale(1) rotate(0deg); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-120vh) scale(3) rotate(45deg); opacity: 0; }
+        }
+
+        .cinematic-enter {
+            position: absolute;
+            bottom: 40px; right: 40px;
+            color: rgba(212, 175, 55, 0.6);
+            font-family: var(--font-body);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            cursor: pointer;
+            z-index: 20;
+            transition: all 0.3s;
+            opacity: 0;
+            animation: fadeIn 1s ease 4s forwards;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .cinematic-enter:hover {
+            color: var(--accent-gold);
+            transform: translateX(5px);
+        }
+
+        /* === LOGIN SCREEN === */
+        #auth-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(139,0,0,0.3) 0%, transparent 40%),
+                radial-gradient(circle at 80% 20%, rgba(212,175,55,0.15) 0%, transparent 40%),
+                var(--bg-dark);
+            z-index: 100;
+        }
+        .auth-bg-icons {
+            position: absolute;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .bg-icon {
+            position: absolute;
+            font-size: 3rem;
+            opacity: 0.05;
+            animation: float 20s infinite ease-in-out alternate;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(50px, -50px) rotate(20deg); }
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 450px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            font-size: 1.1rem;
+            font-family: var(--font-display);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .auth-tab.active {
+            color: var(--accent-gold);
+            border-bottom: 2px solid var(--accent-gold);
+            font-weight: bold;
+        }
+
+        .auth-form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        .auth-input {
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            border: none;
+            border-bottom: 1px solid var(--glass-border);
+            padding: 12px 15px;
+            color: var(--text-cream);
+            transition: all 0.3s;
+        }
+        .auth-input:focus {
+            border-bottom-color: var(--accent-gold);
+            background: rgba(0,0,0,0.5);
+        }
+        .auth-input::placeholder {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .auth-options {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+        .auth-options a { color: var(--accent-gold); }
+
+        /* === MAIN APP === */
+        #main-app {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            height: 70px;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            z-index: 1000;
+        }
+        .nav-logo {
+            font-size: 1.875rem; /* 3xl */
+            letter-spacing: -0.05em; /* tracking-tighter */
+            text-transform: uppercase;
+        }
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+        .nav-link {
+            font-family: var(--font-body);
+            text-transform: uppercase;
+            font-size: 0.75rem; /* xs */
+            letter-spacing: 0.1em;
+            color: rgba(212, 175, 55, 0.8);
+            position: relative;
+            padding-bottom: 4px;
+            cursor: pointer;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            left: 0; bottom: 0;
+            width: 0; height: 1px;
+            background: var(--accent-gold);
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 100%;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: var(--accent-gold);
+        }
+        
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(245, 240, 232, 0.4);
+        }
+        .avatar {
+            width: 36px; height: 36px;
+            background: var(--accent-gold);
+            color: var(--bg-dark);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-family: var(--font-body);
+            box-shadow: 0 10px 15px -3px rgba(212, 175, 55, 0.1);
+        }
+        .signout-btn {
+            border: 1px solid var(--accent-burgundy);
+            color: var(--accent-burgundy);
+            background: transparent;
+            padding: 4px 12px; border-radius: 0;
+            font-size: 10px; cursor: pointer;
+            text-transform: uppercase; letter-spacing: 0.1em;
+        }
+        .signout-btn:hover { background: var(--accent-burgundy); color: #FFF; }
+
+        .hamburger { display: none; font-size: 1.5rem; cursor: pointer; color: var(--accent-gold); }
+
+        /* Sections container */
+        .page-content {
+            flex-grow: 1;
+            animation: fade-in 0.5s ease-out;
+        }
+        
+        @media (min-width: 901px) {
+            #page-home {
+                display: grid;
+                grid-template-columns: 60% 40%;
+                min-height: calc(100vh - 70px);
+            }
+            #page-home > section.hero {
+                grid-column: 1 / 2;
+                border-right: 1px solid rgba(212, 175, 55, 0.12);
+                padding: 4rem 4rem;
+                min-height: calc(100vh - 70px);
+                display: flex;
+                flex-direction: column;
+                justify-content: flex-start;
+            }
+            #page-home > div.container:nth-of-type(1) { /* Categories / Explore on the right */
+                grid-column: 2 / 3;
+                padding: 4rem 3rem;
+                margin: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 3rem;
+            }
+            #page-home > div.container:nth-of-type(1) > div:nth-child(3) {
+                order: -1;
+                margin-top: 0 !important;
+                margin-bottom: 2rem;
+                padding: 2.22rem;
+                background: rgba(20, 20, 24, 0.45);
+                border: 1px solid rgba(212, 175, 55, 0.08);
+            }
+            #page-home > .stats-bar {
+                grid-column: 1 / 3;
+                width: 100%;
+            }
+            #page-home > div.container:nth-of-type(2) { /* Fresh block displays beautifully */
+                grid-column: 1 / 3;
+                display: block;
+                padding: 4rem 3rem;
+                margin: 0 auto;
+                max-width: 1200px;
+                width: 100%;
+            }
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: flex-start;
+            text-align: left;
+            overflow: hidden;
+            padding: 4rem 3rem 3rem 3rem;
+            min-height: 70vh;
+        }
+        .hero-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at bottom left, var(--accent-burgundy) 0%, transparent 50%),
+                        radial-gradient(circle at bottom right, var(--accent-ember) 0%, transparent 40%);
+            opacity: 0.4;
+            z-index: 1;
+        }
+        .hero-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to top, var(--bg-dark) 0%, rgba(10,10,15,0.6) 50%, transparent 100%);
+            z-index: 2;
+        }
+        .hero-content {
+            position: relative; z-index: 3;
+            max-width: 100%; padding: 0;
+        }
+        .hero-badge {
+            font-family: var(--font-body);
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--accent-gold);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            padding: 6px 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 2rem;
+            background: rgba(10, 10, 15, 0.6);
+            backdrop-filter: blur(5px);
+        }
+        .gold-text-serif {
+            font-family: var(--font-accent) !important;
+            font-style: italic;
+            font-weight: 400;
+            color: var(--accent-gold);
+            background: linear-gradient(to right, #FFF2D4, var(--accent-gold), #B8860B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: capitalize;
+        }
+        .hero-title {
+            font-size: 5.5rem; line-height: 0.95; margin-bottom: 1.5rem;
+            letter-spacing: -0.04em;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            color: #FFF;
+        }
+        .hero-subtitle {
+            font-family: var(--font-body);
+            font-size: 0.95rem; color: rgba(245, 240, 232, 0.7); margin-bottom: 2.2rem;
+            font-style: normal;
+            max-width: 28rem;
+            line-height: 1.7;
+        }
+        .hero-btns {
+            display: flex; gap: 1.5rem; justify-content: flex-start; align-items: center;
+        }
+        .scroll-down {
+            display: none;
+        }
+
+        @keyframes pulse-glow {
+            0% { transform: scale(1); filter: brightness(1); }
+            100% { transform: scale(1.1); filter: brightness(1.2); }
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); }
+            40% { transform: translateY(-20px) translateX(-50%); }
+            60% { transform: translateY(-10px) translateX(-50%); }
+        }
+
+        /* Container utility */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 20px;
+        }
+
+        .section-title {
+            font-family: var(--font-body);
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            color: var(--accent-gold);
+            margin-bottom: 0.5rem;
+            position: relative;
+            display: inline-block;
+        }
+        .section-title::after { display: none; }
+
+        /* Featured & Catalog Grids */
+        .recipe-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        /* Categories */
+        .categories-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin: 0;
+        }
+        .cat-tile {
+            width: 100%;
+            height: 90px;
+            background: rgba(20, 20, 24, 0.40);
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .cat-tile::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.05), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .cat-tile:hover {
+            border-color: rgba(212, 175, 55, 0.4);
+            background: rgba(20, 20, 24, 0.85);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        .cat-tile:hover::before {
+            opacity: 1;
+        }
+        .cat-tile .icon { 
+            font-size: 1.6rem;
+            margin-bottom: 0; 
+            transition: transform 0.4s cubic-bezier(0.18, 1, 0.3, 1);
+        }
+        .cat-tile:hover .icon {
+            transform: scale(1.18);
+        }
+        .cat-tile span { 
+            font-family: var(--font-body); 
+            font-weight: 500; 
+            font-size: 9px; 
+            text-transform: uppercase; 
+            letter-spacing: 0.15em; 
+            color: rgba(245, 240, 232, 0.6);
+            transition: color 0.3s ease;
+        }
+        .cat-tile:hover span {
+            color: var(--accent-gold);
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            background: rgba(12, 12, 16, 0.85);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(212, 175, 55, 0.12); 
+            border-bottom: 1px solid rgba(212, 175, 55, 0.12);
+            padding: 3.5rem 1.5rem;
+            margin: 5rem 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .stats-grid {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin: 0 auto;
+            width: 100%;
+            max-width: 1200px;
+        }
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 6px;
+        }
+        .stat-item h3 {
+            font-size: 2.5rem;
+            color: var(--accent-gold);
+            margin-bottom: 0;
+            font-family: var(--font-display);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            text-shadow: 0 4px 15px rgba(212,175,55,0.15);
+        }
+        .stat-item p {
+            font-family: var(--font-body);
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: rgba(245, 240, 232, 0.5);
+            margin: 0;
+        }
+
+        /* Recipe Book Page */
+        .filter-bar {
+            background: var(--glass-bg); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--glass-border);
+            margin-bottom: 2rem; display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; justify-content: space-between;
+        }
+        .search-input {
+            flex: 1; min-width: 250px; background: rgba(0,0,0,0.5); padding: 12px 20px; border-radius: 0;
+            border: 1px solid var(--glass-border); color: #fff; font-size: 1rem; transition: 0.3s;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .search-input:focus-within { border-color: var(--accent-gold); }
+        .search-input input { background: transparent; border:none; color: #fff; width: 100%; font-size: 1rem;}
+        
+        .filters { display: flex; gap: 1rem; flex-wrap: wrap; }
+        select.filter-select {
+            background: #141418; color: var(--text-cream); padding: 10px 15px; border-radius: 4px;
+            border: 1px solid var(--glass-border); appearance: none; padding-right: 30px;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D4AF37' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat; background-position: right 10px center; background-size: 1em;
+            cursor: pointer;
+        }
+        
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .masonry-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+        .masonry-grid > .recipe-card {
+            animation: fade-in-up 0.6s ease-out forwards; opacity: 0;
+            margin-bottom: 0;
+        }
+        
+        .empty-state { text-align: center; padding: 5rem 0; color: var(--text-muted); }
+        .empty-state i { font-size: 4rem; color: var(--glass-border); margin-bottom: 1rem; }
+
+        /* Recipe Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(5px);
+            z-index: 2000; display: none; align-items: center; justify-content: center;
+        }
+        .modal-content {
+            background: var(--bg-card); width: 90%; max-width: 900px; max-height: 90vh;
+            border-radius: 0; border: 1px solid var(--glass-border); overflow-y: auto;
+            position: relative; transform: translateY(50px); opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .modal-content.show { transform: translateY(0); opacity: 1; }
+        
+        .close-modal {
+            position: absolute; top: 20px; right: 20px; font-size: 1.5rem; color: #fff;
+            background: rgba(0,0,0,0.5); width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            z-index: 10; border: 1px solid var(--glass-border); transition: 0.3s;
+        }
+        .close-modal:hover { background: var(--accent-burgundy); border-color: var(--accent-burgundy); }
+        
+        .modal-hero { height: 350px; background: linear-gradient(135deg, var(--accent-ember), #4a0909); position: relative; display: flex; align-items: center; justify-content: center; font-size: 8rem; }
+        .modal-body { padding: 3rem; }
+        .modal-meta-row { display: flex; justify-content: space-between; border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem; margin-bottom: 2rem; color: var(--text-muted); }
+        
+        .recipe-grid-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 3rem; }
+        .ingredients-list li { padding: 12px 0; border-bottom: 1px dashed rgba(255,255,255,0.1); display: flex; justify-content: space-between; cursor: pointer;}
+        .ingredients-list li:hover { color: var(--accent-gold); }
+        .ingredients-list li.checked { text-decoration: line-through; opacity: 0.5; }
+        
+        .steps-list { counter-reset: step-counter; list-style: none; }
+        .steps-list li { position: relative; padding-left: 50px; margin-bottom: 2rem; }
+        .steps-list li::before {
+            counter-increment: step-counter; content: counter(step-counter);
+            position: absolute; left: 0; top: 0; width: 35px; height: 35px;
+            background: var(--glass-bg); border: 1px solid var(--accent-gold); color: var(--accent-gold);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-family: var(--font-display); font-weight: bold; font-size: 1.2rem;
+        }
+
+        /* Add Recipe Form */
+        .form-card { max-width: 800px; margin: 0 auto; }
+        .form-section { margin-bottom: 2.5rem; }
+        .form-section h3 { margin-bottom: 1.5rem; color: var(--accent-gold); font-family: var(--font-accent); font-size: 1.8rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px;}
+        .form-row { display: flex; gap: 1.5rem; margin-bottom: 1.5rem; }
+        .form-group { flex: 1; display: flex; flex-direction: column; }
+        .form-group label { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+        .form-control { background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); padding: 12px 15px; border-radius: 4px; color: #fff; transition: 0.3s; }
+        .form-control:focus { border-color: var(--accent-gold); box-shadow: 0 0 10px rgba(212,175,55,0.1); }
+        
+        .radio-group, .checkbox-group { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .custom-radio, .custom-checkbox {
+            cursor: pointer; position: relative; padding: 10px 20px; border: 1px solid var(--glass-border);
+            border-radius: 0; color: var(--text-muted); transition: 0.3s; user-select: none;
+        }
+        .custom-radio input, .custom-checkbox input { display: none; }
+        .custom-radio input:checked + span, .custom-checkbox input:checked + span { color: var(--accent-gold); font-weight: bold;}
+        .custom-radio:has(input:checked), .custom-checkbox:has(input:checked) { border-color: var(--accent-gold); background: rgba(212,175,55,0.1); }
+
+        .dynamic-list .dynamic-row { display: flex; gap: 1rem; margin-bottom: 1rem; align-items: center; }
+        .remove-btn { background: transparent; color: var(--accent-burgundy); border: none; font-size: 1.2rem; padding: 5px; cursor: pointer; }
+        .remove-btn:hover { color: #ff3333; }
+        .add-row-btn { background: transparent; color: var(--accent-gold); border: 1px dashed var(--accent-gold); padding: 10px; width: 100%; border-radius: 4px; border-radius: 4px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; font-size: 0.8rem;}
+        .add-row-btn:hover { background: rgba(212,175,55,0.1); }
+
+        .upload-area {
+            border: 2px dashed var(--glass-border); border-radius: 8px; padding: 3rem;
+            text-align: center; cursor: pointer; transition: 0.3s; background: rgba(0,0,0,0.2);
+        }
+        .upload-area:hover { border-color: var(--accent-gold); background: rgba(212,175,55,0.05); }
+        .upload-area i { font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem; }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed; bottom: 30px; right: 30px; background: var(--bg-card);
+            border: 1px solid var(--accent-gold); padding: 15px 25px; border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 3000;
+            display: flex; align-items: center; gap: 15px;
+            transform: translateX(120%); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .toast.show { transform: translateX(0); }
+        .toast-icon { width: 30px; height: 30px; background: rgba(212,175,55,0.2); color: var(--accent-gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+        /* Loader */
+        .page-loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-dark); z-index: 9999; display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .page-loader.active { opacity: 1; pointer-events: all; }
+        .spinner { width: 50px; height: 50px; border: 3px solid rgba(212,175,55,0.2); border-top-color: var(--accent-gold); border-radius: 50%; animation: spin 1s linear infinite;}
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .recipe-grid-3 { grid-template-columns: repeat(2, 1fr); }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+            .recipe-grid-2 { grid-template-columns: 1fr; }
+            .hero-title { font-size: 3.5rem; }
+        }
+        @media (max-width: 600px) {
+            .recipe-grid-3, .masonry-grid { grid-template-columns: 1fr; columns: 1; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .form-row { flex-direction: column; gap: 1rem; }
+            .nav-links { display: none; position: absolute; top: 70px; left: 0; width: 100%; background: var(--bg-dark); flex-direction: column; padding: 20px; text-align: center; border-bottom: 1px solid var(--glass-border); }
+            .nav-links.active { display: flex; }
+            .hamburger { display: block; }
+            .hero-title { font-size: 2.8rem; }
+            .modal-hero { height: 200px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- === SECTION 1: SPLASH SCREEN === -->
+    <div id="splash-screen">
+        <div class="splash-bg"></div>
+        <div class="cinematic-steam" id="steam-container"></div>
+        <div class="cinematic-embers" id="ember-container"></div>
+        
+        <div class="splash-content">
+            <!-- 3D Ramen Bowl -->
+            <div class="ramen-3d-wrapper">
+                <div class="ramen-3d-card">
+                    <div class="ramen-3d-shadow"></div>
+                    <div class="ramen-3d-bowl">
+                        <div class="bowl-stripe"></div>
+                        <div class="bowl-rim-shine"></div>
+                        <div class="ramen-3d-soup">
+                            <div class="soup-swirl"></div>
+                            <div class="ramen-3d-noodles">
+                                <span>〰️</span>
+                                <span>〰️</span>
+                                <span>〰️</span>
+                            </div>
+                            <div class="ramen-3d-topping egg-1">🍳</div>
+                            <div class="ramen-3d-topping naruto">🍥</div>
+                            <div class="ramen-3d-topping beef">🥩</div>
+                            <div class="ramen-3d-topping onion-1">🌱</div>
+                            <div class="ramen-3d-topping onion-2">🌱</div>
+                            <div class="ramen-3d-topping chili">🌶️</div>
+                            <div class="ramen-3d-chopsticks">🥢</div>
+                        </div>
+                    </div>
+                    <div class="ramen-3d-steam-emit">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+            
+            <h1 class="logo cinematic-logo">FLAVORIA</h1>
+            <div class="cinematic-line"></div>
+            <p class="cinematic-tagline">Where Every Dish Tells a Story</p>
+        </div>
+        <div class="cinematic-enter" onclick="skipSplash()">Enter Kitchen <i class="fas fa-arrow-right"></i></div>
+    </div>
+
+    <!-- === SECTION 2: LOGIN / SIGNUP SCREEN === -->
+    <div id="auth-screen" class="hide">
+        <div class="auth-bg-icons">
+            <div class="bg-icon" style="top: 10%; left: 10%; animation-duration: 25s;">🍷</div>
+            <div class="bg-icon" style="top: 70%; left: 80%; animation-duration: 22s; animation-delay: 2s;">🧄</div>
+            <div class="bg-icon" style="top: 40%; left: 85%; animation-duration: 28s;">🌿</div>
+            <div class="bg-icon" style="top: 80%; left: 15%; animation-duration: 20s; animation-delay: 5s;">🫙</div>
+        </div>
+        
+        <div class="glass-panel auth-card">
+            <div class="auth-header">
+                <h2 class="logo gold-text" style="font-size: 2.5rem; letter-spacing: 2px;">FLAVORIA</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem; font-family: var(--font-accent); font-style: italic; margin-top: 5px;">Enter the kitchen</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <div class="auth-tab active" onclick="switchAuthTab('signin')">Sign In</div>
+                <div class="auth-tab" onclick="switchAuthTab('signup')">Create Account</div>
+            </div>
+
+            <!-- Sign In Form -->
+            <form id="signin-form" onsubmit="handleAuth(event)">
+                <div class="auth-form-group">
+                    <input type="email" class="auth-input" placeholder="Email Address" required value="chef@flavoria.com">
+                </div>
+                <div class="auth-form-group">
+                    <input type="password" class="auth-input" placeholder="Password" required value="password123">
+                </div>
+                <div class="auth-options">
+                    <label class="custom-checkbox" style="border: none; padding: 0;">
+                        <input type="checkbox" checked>
+                        <span style="font-size: 0.85rem;"><i class="fas fa-check-square" style="margin-right:5px; color: var(--accent-gold);"></i> Remember Me</span>
+                    </label>
+                    <a href="#">Forgot Password?</a>
+                </div>
+                <button type="submit" class="gold-btn btn-ripple" style="width: 100%;">Enter the Kitchen</button>
+            </form>
+
+            <!-- Sign Up Form -->
+            <form id="signup-form" class="hide" onsubmit="handleAuth(event)">
+                <div class="auth-form-group">
+                    <input type="text" class="auth-input" placeholder="Full Name" required>
+                </div>
+                <div class="auth-form-group">
+                    <input type="email" class="auth-input" placeholder="Email Address" required>
+                </div>
+                <div class="auth-form-group">
+                    <input type="password" class="auth-input" placeholder="Password" required>
+                </div>
+                <button type="submit" class="gold-btn btn-ripple" style="width: 100%;">Join the Table</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- === SECTION 3: MAIN APP === -->
+    <div id="main-app" class="hide">
+        <!-- Navbar -->
+        <nav class="navbar">
+            <div class="nav-logo logo gold-text">FLAVORIA</div>
+            <div class="nav-links" id="nav-links">
+                <div class="nav-link active" onclick="navigate('home')">Home</div>
+                <div class="nav-link" onclick="navigate('recipe-book')">Recipe Book</div>
+                <div class="nav-link" onclick="navigate('add-recipe')">Add Recipe</div>
+            </div>
+            <div class="nav-user">
+                <div class="avatar">C</div>
+                <span style="font-family: var(--font-accent); font-weight: bold; letter-spacing: 1px;" class="hide-mobile">Chef</span>
+                <button class="signout-btn btn-ripple" onclick="signOut()">Sign Out</button>
+            </div>
+            <div class="hamburger" onclick="toggleMobileNav()"><i class="fas fa-bars"></i></div>
+        </nav>
+
+        <!-- PAGE 1: HOME -->
+        <div id="page-home" class="page-content">
+            <section class="hero">
+                <div class="hero-bg"></div>
+                <div class="hero-overlay"></div>
+                <div class="hero-content">
+                    <div class="hero-badge">
+                        <i class="fas fa-wine-glass"></i> Flavoria Culinary Salon // Est. 2026
+                    </div>
+                    <h1 class="hero-title logo">Craft.<br><span class="gold-text-serif">Savor.</span><br>Elevate.</h1>
+                    <p class="hero-subtitle">Discover curated masterpieces from Michelin-starred chefs and passionate culinarians worldwide.</p>
+                    <div class="hero-btns">
+                        <button class="gold-btn btn-ripple" onclick="navigate('recipe-book')">Explore Recipes</button>
+                        <button class="outline-btn btn-ripple" onclick="navigate('add-recipe')">Share Your Recipe</button>
+                    </div>
+                </div>
+                <div class="scroll-down" onclick="window.scrollTo({top: window.innerHeight, behavior: 'smooth'})">
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </section>
+
+            <div class="container">
+                <h2 class="section-title">Tonight's Obsessions</h2>
+                <h3 class="logo" style="font-size: 2.2rem; margin-top: -0.25rem; margin-bottom: 2rem; letter-spacing: -0.02em; font-weight: 700; color: var(--text-cream);">Chef's Handpicked Curations</h3>
+                <div class="home-featured-list" id="home-featured-grid"></div>
+
+                <div style="margin-top: 5rem;">
+                    <h2 class="section-title">Explore by Cuisine</h2>
+                    <h3 class="logo" style="font-size: 2.2rem; margin-top: -0.25rem; margin-bottom: 2rem; letter-spacing: -0.02em; font-weight: 700; color: var(--text-cream);">Signature Terroirs</h3>
+                    <div class="categories-row">
+                        <div class="cat-tile" onclick="filterByCuisine('Italian')"><div class="icon">🇮🇹</div><span>Italian</span></div>
+                        <div class="cat-tile" onclick="filterByCuisine('Japanese')"><div class="icon">🇯🇵</div><span>Japanese</span></div>
+                        <div class="cat-tile" onclick="filterByCuisine('Indian')"><div class="icon">🇮🇳</div><span>Indian</span></div>
+                        <div class="cat-tile" onclick="filterByCuisine('French')"><div class="icon">🇫🇷</div><span>French</span></div>
+                        <div class="cat-tile" onclick="filterByCuisine('Mexican')"><div class="icon">🇲🇽</div><span>Mexican</span></div>
+                        <div class="cat-tile" onclick="filterByCuisine('Mediterranean')"><div class="icon">🫒</div><span>Med</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-bar">
+                <div class="container stats-grid">
+                    <div class="stat-item"><h3 class="counter-up" id="recipes-counter-stat" data-target="1000">0</h3><p>Recipes Shared</p></div>
+                    <div class="stat-item"><h3 class="counter-up" data-target="180">0</h3><p>Countries</p></div>
+                    <div class="stat-item"><h3 class="counter-up" data-target="50000">0</h3><p>Food Lovers</p></div>
+                    <div class="stat-item"><h3>4.9/5</h3><p>Average Rating</p></div>
+                </div>
+            </div>
+
+            <div class="container">
+                <h2 class="section-title">Fresh from the Kitchen</h2>
+                <h3 class="logo" style="font-size: 2.5rem; margin-top: -0.25rem; margin-bottom: 3rem; letter-spacing: -0.02em; font-weight: 700; color: var(--text-cream);">The Latest Gastronomic Discoveries</h3>
+                <div class="recipe-grid-3" id="home-latest-grid"></div>
+            </div>
+        </div>
+
+        <!-- PAGE 2: RECIPE BOOK -->
+        <div id="page-recipe-book" class="page-content hide container">
+            <div class="filter-bar">
+                <div class="search-input">
+                    <i class="fas fa-search" style="color: var(--accent-gold);"></i>
+                    <input type="text" id="search-bar" placeholder="Search recipes, ingredients..." oninput="renderRecipeBook()">
+                </div>
+                <div class="filters">
+                    <select class="filter-select" id="filter-cuisine" onchange="renderRecipeBook()">
+                        <option value="All">All Cuisines</option>
+                        <option value="Italian">Italian</option>
+                        <option value="Japanese">Japanese</option>
+                        <option value="French">French</option>
+                        <option value="Indian">Indian</option>
+                        <option value="Mexican">Mexican</option>
+                        <option value="Mediterranean">Mediterranean</option>
+                        <option value="American">American</option>
+                        <option value="Dessert">Dessert</option>
+                    </select>
+                    <select class="filter-select" id="filter-difficulty" onchange="renderRecipeBook()">
+                        <option value="All">Any Difficulty</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="masonry-grid" id="recipe-book-grid"></div>
+            <div id="load-more-container" style="text-align: center; margin-top: 3rem; margin-bottom: 3rem;"></div>
+            <div id="empty-state" class="empty-state hide">
+                <i class="fas fa-utensils"></i>
+                <h3 class="logo" style="font-size: 2rem;">No recipes found</h3>
+                <p>Try adjusting your search or filters.</p>
+            </div>
+        </div>
+
+        <!-- PAGE 3: ADD RECIPE -->
+        <div id="page-add-recipe" class="page-content hide container">
+            <div class="section-title logo" style="font-size: 3rem;">Share Your Masterpiece</div>
+            
+            <div class="glass-panel form-card">
+                <form id="add-recipe-form" onsubmit="submitRecipe(event)">
+                    
+                    <div class="form-section">
+                        <h3>1. The Basics</h3>
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label>Recipe Name</label>
+                            <input type="text" class="form-control" id="form-name" required placeholder="e.g., Truffle Mushroom Risotto" oninput="updateDefaultImage()">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label>Description (<span id="char-count">0</span>/150)</label>
+                            <textarea class="form-control" id="form-desc" rows="3" maxlength="150" required placeholder="Describe the soul of this dish..." oninput="document.getElementById('char-count').innerText = this.value.length;"></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Cuisine</label>
+                                <select class="form-control" id="form-cuisine" onchange="updateDefaultImage()" required>
+                                    <option value="Italian">Italian</option>
+                                    <option value="Japanese">Japanese</option>
+                                    <option value="French">French</option>
+                                    <option value="Indian">Indian</option>
+                                    <option value="Mexican">Mexican</option>
+                                    <option value="Mediterranean">Mediterranean</option>
+                                    <option value="American">American</option>
+                                    <option value="Dessert">Dessert</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Difficulty</label>
+                                <select class="form-control" id="form-difficulty" required>
+                                    <option value="Easy">Easy</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="Hard">Hard</option>
+                                    <option value="Expert">Expert</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Prep Time (min)</label>
+                                <input type="number" class="form-control" id="form-prep" required min="1" value="15">
+                            </div>
+                            <div class="form-group">
+                                <label>Cook Time (min)</label>
+                                <input type="number" class="form-control" id="form-cook" required min="1" value="30">
+                            </div>
+                            <div class="form-group">
+                                <label>Servings</label>
+                                <input type="number" class="form-control" id="form-servings" required min="1" value="2">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>2. Dietary Details</h3>
+                        <div class="checkbox-group" id="form-tags">
+                            <label class="custom-checkbox"><input type="checkbox" value="Vegetarian"><span>Vegetarian</span></label>
+                            <label class="custom-checkbox"><input type="checkbox" value="Vegan"><span>Vegan</span></label>
+                            <label class="custom-checkbox"><input type="checkbox" value="Gluten-Free"><span>Gluten-Free</span></label>
+                            <label class="custom-checkbox"><input type="checkbox" value="Dairy-Free"><span>Dairy-Free</span></label>
+                            <label class="custom-checkbox"><input type="checkbox" value="Keto"><span>Keto</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>3. Ingredients</h3>
+                        <div class="dynamic-list" id="ingredients-container">
+                            <div class="dynamic-row">
+                                <input type="text" class="form-control" placeholder="Ingredient (e.g. Arborio Rice)" required style="flex:2;">
+                                <input type="text" class="form-control" placeholder="Qty (e.g. 2 cups)" required style="flex:1;">
+                                <button type="button" class="remove-btn" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                        <button type="button" class="add-row-btn" onclick="addIngredientRow()">+ Add Ingredient</button>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>4. Instructions</h3>
+                        <div class="dynamic-list" id="steps-container">
+                            <div class="dynamic-row">
+                                <span style="color: var(--accent-gold); font-family: var(--font-display); font-size: 1.5rem; width: 30px;">1.</span>
+                                <textarea class="form-control" placeholder="Describe this step..." required rows="2" style="flex:1;"></textarea>
+                                <button type="button" class="remove-btn" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                        <button type="button" class="add-row-btn" onclick="addStepRow()">+ Add Step</button>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>5. Presentation</h3>
+                        <div class="form-group">
+                            <label style="margin-bottom: 0.5rem; display: block; font-weight: 500; color: var(--accent-gold);">Recipe Image Representation</label>
+                            <input type="url" class="form-control" id="form-image" required 
+                                   value="https://images.unsplash.com/photo-1498579150354-977475b7ea0b?auto=format&fit=crop&w=800&q=82" 
+                                   placeholder="Enter high quality culinary photo URL (e.g. from Unsplash)">
+                            <p style="color: rgba(245, 240, 232, 0.4); font-size: 0.8rem; margin-top: 0.5rem;">
+                                Prefilled automatically with fine-dining photography based on your selected cuisine. You can paste any food photo link!
+                            </p>
+                        </div>
+                    </div>
+
+                    <div style="text-align: right; margin-top: 2rem;">
+                        <button type="submit" class="gold-btn btn-ripple" style="font-size: 1.1rem; padding: 15px 40px;">Publish Masterpiece</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RECIPE DETAIL MODAL -->
+    <div class="modal-overlay" id="recipe-modal" onclick="closeModal(event)">
+        <div class="modal-content" id="modal-content"></div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast" id="toast">
+        <div class="toast-icon"><i class="fas fa-check"></i></div>
+        <div>
+            <h4 class="logo" style="margin-bottom: 2px;">Success</h4>
+            <p style="font-size: 0.9rem; color: var(--text-muted);" id="toast-msg">Your recipe is now live! 🍽️</p>
+        </div>
+    </div>
+
+    <!-- PAGE TRANSITION LOADER -->
+    <div class="page-loader" id="page-loader">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- === SCRIPTS === -->
+    <script>
+        // === MOCK DATA ===
+        const emojis = ['🍜', '🥩', '🍕', '🥗', '🍣', '🍰', '🥘', '🍤', '🌮', '🍮', '🍲', '🍝'];
+        const gradients = [
+            'linear-gradient(135deg, #8B0000, #220000)',
+            'linear-gradient(135deg, #D4AF37, #8B6508)',
+            'linear-gradient(135deg, #FF6B35, #A03102)',
+            'linear-gradient(135deg, #2E8B57, #003311)',
+            'linear-gradient(135deg, #4B0082, #1A0033)',
+            'linear-gradient(135deg, #DC143C, #660011)'
+        ];
+
+        const cuisineImages = {
+            "Italian": "https://images.unsplash.com/photo-1498579150354-977475b7ea0b?auto=format&fit=crop&w=800&q=82",
+            "Japanese": "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=800&q=82",
+            "French": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=82",
+            "Indian": "https://images.unsplash.com/photo-1505253716362-afaea1d3d1af?auto=format&fit=crop&w=800&q=82",
+            "Mexican": "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=800&q=82",
+            "Mediterranean": "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=800&q=82",
+            "American": "https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=800&q=82",
+            "Dessert": "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=800&q=82",
+            "Other": "https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=800&q=82"
+        };
+
+        function getSpecificRecipeImage(name, cuisine) {
+            const lower = name.toLowerCase();
+            
+            // Special Indian items matching first
+            if (lower.includes('biryani')) {
+                return 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('samosa')) {
+                return 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('dosa')) {
+                return 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('vada pav') || lower.includes('pav bhaji') || lower.includes('vada') || lower.includes('bhaji') || lower.includes('chaat') || lower.includes('dahi')) {
+                return 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('butter chicken') || lower.includes('tikka masala') || lower.includes('makhani') || lower.includes('korma')) {
+                return 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('paneer tikka')) {
+                return 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('palak') || lower.includes('spinach') || lower.includes('saag')) {
+                return 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('chana') || lower.includes('dal') || lower.includes('lentil') || lower.includes('tadka') || lower.includes('kofta') || lower.includes('aloo') || lower.includes('gobi') || lower.includes('baingan') || lower.includes('bharta') || lower.includes('chaap')) {
+                return 'https://images.unsplash.com/photo-1626132647523-66f5bf380027?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('tandoori') || lower.includes('tikka') || lower.includes('kebab') || lower.includes('kebabs')) {
+                return 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('fish') || lower.includes('prawn') || lower.includes('seafood') || lower.includes('balchao')) {
+                return 'https://images.unsplash.com/photo-1534080564583-6be75777b70a?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('rogan') || lower.includes('lamb') || lower.includes('mutton')) {
+                return 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('gulab jamun') || lower.includes('kulfi') || lower.includes('halwa') || lower.includes('dessert') || lower.includes('sweet') || lower.includes('jamun')) {
+                return 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=800&q=82';
+            }
+
+            // Italian keywords
+            if (lower.includes('carbonara') || lower.includes('spaghetti') || lower.includes('pasta') || lower.includes('arrabbiata') || lower.includes('fettuccine') || lower.includes('alfredo') || lower.includes('ravioli') || lower.includes('linguine') || lower.includes('bolognese') || lower.includes('penne') || lower.includes('cacio')) {
+                return 'https://images.unsplash.com/photo-1546549032-9571cd6b27df?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('risotto')) {
+                return 'https://images.unsplash.com/photo-1476124369491-e7addf5db371?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('lasagna')) {
+                return 'https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('pizza')) {
+                return 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('bruschetta') || lower.includes('caprese')) {
+                return 'https://images.unsplash.com/photo-1572656631137-7935297eff55?auto=format&fit=crop&w=800&q=82';
+            }
+
+            // Japanese keywords
+            if (lower.includes('ramen') || lower.includes('soba') || lower.includes('noodle')) {
+                return 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('sushi') || lower.includes('sashimi')) {
+                return 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('salmon') || lower.includes('teriyaki')) {
+                return 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('tonkatsu') || lower.includes('bento') || lower.includes('yakitori') || lower.includes('gyoza') || lower.includes('tofu') || lower.includes('gyudon') || lower.includes('tempura')) {
+                return 'https://images.unsplash.com/photo-1583623025817-d180a2221d0a?auto=format&fit=crop&w=800&q=82';
+            }
+
+            // Mexican keywords
+            if (lower.includes('taco')) {
+                return 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('enchilada') || lower.includes('burrito') || lower.includes('fajita') || lower.includes('birria')) {
+                return 'https://images.unsplash.com/photo-1562059390-a761a0847685?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('quesadilla') || lower.includes('nacho') || lower.includes('guacamole') || lower.includes('nachos')) {
+                return 'https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=800&q=82';
+            }
+
+            // French keywords
+            if (lower.includes('bourguignon') || lower.includes('coq au vin') || lower.includes('stew') || lower.includes('cassoulet') || lower.includes('confit')) {
+                return 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('ratatouille')) {
+                return 'https://images.unsplash.com/photo-1572453860999-1ad3870f2af2?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('souffle') || lower.includes('eclairs') || lower.includes('macaron') || lower.includes('quiche') || lower.includes('pastry')) {
+                return 'https://images.unsplash.com/photo-1569864358642-9d1684040f43?auto=format&fit=crop&w=800&q=82';
+            }
+
+            // Mediterranean keywords
+            if (lower.includes('salad') || lower.includes('greek') || lower.includes('tabbouleh')) {
+                return 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('falafel') || lower.includes('hummus') || lower.includes('gyro') || lower.includes('shawarma') || lower.includes('tagine') || lower.includes('shakshuka')) {
+                return 'https://images.unsplash.com/photo-1547058886-af77810be245?auto=format&fit=crop&w=800&q=82';
+            }
+
+            // American keywords
+            if (lower.includes('burger')) {
+                return 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('wing') || lower.includes('buffalo')) {
+                return 'https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('mac & cheese') || lower.includes('macaroni') || lower.includes('cheese')) {
+                return 'https://images.unsplash.com/photo-1543339494-b4cd4f7ba686?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('fried chicken') || lower.includes('nugget') || lower.includes('popcorn chicken')) {
+                return 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('steak') || lower.includes('brisket') || lower.includes('ribeye')) {
+                return 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=82';
+            }
+
+            // Dessert keywords
+            if (lower.includes('cheesecake')) {
+                return 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('tiramisu')) {
+                return 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('brownie') || lower.includes('fudge') || lower.includes('lava') || lower.includes('chocolate')) {
+                return 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('pie') || lower.includes('tart') || lower.includes('cake') || lower.includes('brulee') || lower.includes('crème')) {
+                return 'https://images.unsplash.com/photo-1519869325930-281384150729?auto=format&fit=crop&w=800&q=82';
+            }
+
+            // Other general keywords
+            if (lower.includes('green curry') || lower.includes('thai curry') || lower.includes('curry')) {
+                return 'https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('pad thai') || lower.includes('noodles') || lower.includes('stir-fry')) {
+                return 'https://images.unsplash.com/photo-1559311648-d46f4d8593d6?auto=format&fit=crop&w=800&q=82';
+            }
+            if (lower.includes('soup') || lower.includes('pho') || lower.includes('chowder')) {
+                return 'https://images.unsplash.com/photo-1547592165-e1d17fed6005?auto=format&fit=crop&w=800&q=82';
+            }
+
+            // Fallbacks
+            if (cuisineImages[cuisine]) return cuisineImages[cuisine];
+            return "https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=800&q=82";
+        }
+
+        function updateDefaultImage() {
+            const cus = document.getElementById('form-cuisine').value;
+            const name = document.getElementById('form-name').value;
+            const imgInput = document.getElementById('form-image');
+            if (imgInput) {
+                imgInput.value = getSpecificRecipeImage(name, cus);
+            }
+        }
+
+        let recipes = [
+            {
+                id: 1, name: "Truffle Risotto", author: "Chef Antonio",
+                description: "A creamy, luxurious arborio rice dish deeply infused with earthy black truffle.",
+                cuisine: "Italian", difficulty: "Medium", prepTime: 15, cookTime: 35, servings: 2,
+                tags: ["Vegetarian", "Gluten-Free"], rating: 4.9,
+                ingredients: [{name: "Arborio Rice", qty: "1.5 cups"}, {name: "Black Truffle Oil", qty: "2 tbsp"}, {name: "Parmigiano-Reggiano", qty: "1 cup"}],
+                steps: ["Heat broth in a saucepan.", "Toast rice with shallots.", "Slowly ladle broth while stirring continuously.", "Finish with butter, cheese, and truffle oil."],
+                emoji: '🥘', gradient: gradients[0],
+                image: "https://images.unsplash.com/photo-1633964913295-ceb43826e7c9?auto=format&fit=crop&w=800&q=82"
+            },
+            {
+                id: 2, name: "Wagyu Beef Tenderloin", author: "Chef Sato",
+                description: "Melt-in-your-mouth A5 Wagyu seared to absolute perfection with a red wine reduction.",
+                cuisine: "Japanese", difficulty: "Hard", prepTime: 20, cookTime: 10, servings: 2,
+                tags: ["Dairy-Free"], rating: 5.0,
+                ingredients: [{name: "A5 Wagyu Steak", qty: "12 oz"}, {name: "Red Wine", qty: "1/2 cup"}, {name: "Garlic", qty: "2 cloves"}],
+                steps: ["Bring meat to room temp.", "Sear on blazing hot cast iron for 2 mins per side.", "Rest meat for 10 mins.", "Reduce wine in pan and serve over sliced steak."],
+                emoji: '🥩', gradient: gradients[1],
+                image: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=82"
+            },
+            {
+                id: 3, name: "Mango Cardamom Crème Brûlée", author: "Chef Marie",
+                description: "A tropical twist on the French classic with fresh Alphonso mango and aromatic cardamom.",
+                cuisine: "Dessert", difficulty: "Medium", prepTime: 25, cookTime: 40, servings: 4,
+                tags: ["Vegetarian", "Gluten-Free"], rating: 4.8,
+                ingredients: [{name: "Heavy Cream", qty: "2 cups"}, {name: "Egg Yolks", qty: "5"}, {name: "Mango Puree", qty: "1/2 cup"}],
+                steps: ["Whisk yolks and sugar.", "Heat cream with cardamom.", "Temper eggs with hot cream.", "Bake in water bath. Cool, top with sugar, and torch."],
+                emoji: '🍮', gradient: gradients[2],
+                image: "https://images.unsplash.com/photo-1516685018646-549198525c1b?auto=format&fit=crop&w=800&q=82"
+            },
+            {
+                id: 4, name: "Spicy Miso Ramen", author: "Kenji",
+                description: "Rich, complex broth with tender chashu pork, soft-boiled egg, and chili oil.",
+                cuisine: "Japanese", difficulty: "Medium", prepTime: 30, cookTime: 120, servings: 4,
+                tags: ["Dairy-Free"], rating: 4.9,
+                ingredients: [{name: "Ramen Noodles", qty: "4 portions"}, {name: "Miso Paste", qty: "3 tbsp"}, {name: "Pork Belly", qty: "1 lb"}],
+                steps: ["Simmer broth for 2 hours.", "Braise pork belly.", "Boil noodles.", "Assemble bowl with toppings and hot broth."],
+                emoji: '🍜', gradient: gradients[3],
+                image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=82"
+            },
+            {
+                id: 5, name: "Saffron Bouillabaisse", author: "Chef Luc",
+                description: "A traditional Provencal fish stew flavored with saffron, fennel, and orange zest.",
+                cuisine: "French", difficulty: "Hard", prepTime: 40, cookTime: 45, servings: 6,
+                tags: ["Gluten-Free", "Dairy-Free"], rating: 4.7,
+                ingredients: [{name: "Mixed Seafood", qty: "3 lbs"}, {name: "Saffron Threads", qty: "1 pinch"}, {name: "Tomatoes", qty: "4"}],
+                steps: ["Make fish stock.", "Sweat aromatics.", "Add stock, saffron, and tomatoes.", "Poach fish in broth and serve with rouille."],
+                emoji: '🍲', gradient: gradients[4],
+                image: "https://images.unsplash.com/photo-1534080564583-6be75777b70a?auto=format&fit=crop&w=800&q=82"
+            },
+            {
+                id: 6, name: "Classic Neapolitan Pizza", author: "Giovanni",
+                description: "Simple, perfect pizza cooked in 90 seconds in a blazing hot wood-fired oven.",
+                cuisine: "Italian", difficulty: "Expert", prepTime: 20, cookTime: 2, servings: 2,
+                tags: ["Vegetarian"], rating: 4.8,
+                ingredients: [{name: "00 Flour", qty: "500g"}, {name: "San Marzano Tomatoes", qty: "1 can"}, {name: "Fresh Mozzarella", qty: "1 ball"}],
+                steps: ["Make dough and ferment for 48 hours.", "Stretch dough by hand.", "Top simply with crushed tomatoes and cheese.", "Bake at 900F for 90 seconds."],
+                emoji: '🍕', gradient: gradients[5],
+                image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=82"
+            }
+        ];
+
+        // Let's seed remaining recipes up to 1000 dynamically to avoid slow loading and huge HTML code size
+        function seedLargeRecipeLibrary() {
+            // 1. Explicit lists of famous Indian items so the first 100 contains extremely authentic, famous Indian recipes
+            const indianFamousItems = [
+                {
+                    name: "Hyderabadi Chicken Biryani",
+                    author: "Chef Ranveer",
+                    description: "Layered, aromatic basmati rice cooked with saffron, caramelized onions, and tender spiced chicken over charcoal.",
+                    tags: ["Gluten-Free"], rating: 5.0,
+                    ingredients: [{name: "Basmati Rice", qty: "2 cups"}, {name: "Chicken thighs", qty: "500g"}, {name: "Saffron", qty: "1 pinch"}, {name: "Ghee", qty: "3 tbsp"}, {name: "Mint", qty: "1/2 cup"}],
+                    steps: ["Marinate chicken with yogurt and spices.", "Parboil rice with cardamoms.", "Layer chicken and rice.", "Dum cook for 35 mins."],
+                    image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=82"
+                },
+                {
+                    name: "Delhi Style Butter Chicken",
+                    author: "Chef Vikas",
+                    description: "Tender tandoori-grilled chicken simmered in a silky-smooth, buttery tomato and cashew gravy with fenugreek.",
+                    tags: ["Gluten-Free"], rating: 4.9,
+                    ingredients: [{name: "Chicken Breast", qty: "500g"}, {name: "Tomato Puree", qty: "1.5 cups"}, {name: "Heavy Cream", qty: "1/2 cup"}, {name: "Butter", qty: "4 tbsp"}, {name: "Kasoori Methi", qty: "1 tbsp"}],
+                    steps: ["Marinate chicken, grill till charred.", "Simmer puréed tomatoes, ginger, and garlic in butter.", "Stir in cream and chicken.", "Finish with fenugreek leaves."],
+                    image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=800&q=82"
+                },
+                {
+                    name: "Tandoori Chicken Tikka",
+                    author: "Chef Kunal",
+                    description: "Classic skewered chicken breast cubes marinated in spiced yogurt and lemon juice, cooked to smoking perfection.",
+                    tags: ["Gluten-Free", "Low-Carb"], rating: 4.8,
+                    ingredients: [{name: "Boneless Chicken", qty: "400g"}, {name: "Yogurt", qty: "1/2 cup"}, {name: "Tandoori Masala", qty: "2 tbsp"}, {name: "Lemon Juice", qty: "1.5 tbsp"}],
+                    steps: ["Marinate chicken pieces for 3 hours.", "Thread onto skewers with peppers.", "Grill in a hot oven or broiler."],
+                    image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=82"
+                },
+                {
+                    name: "Amritsari Chana Masala",
+                    author: "Chef Harpal",
+                    description: "Soft white chickpeas simmered in a dark, tangy, deeply spiced black tea ginger-garlic-tomato sauce.",
+                    tags: ["Vegetarian", "Gluten-Free"], rating: 4.7,
+                    ingredients: [{name: "Chickpeas (Chana)", qty: "2 cups"}, {name: "Black Tea Bag", qty: "1"}, {name: "Pomegranate Powder", qty: "1 tsp"}, {name: "Ginger Juliennes", qty: "1 tbsp"}],
+                    steps: ["Soak chickpeas overnight.", "Boil with a tea bag for color.", "Sauté ginger, garlic, and onions.", "Simmer in tomato and chana spices."],
+                    image: "https://images.unsplash.com/photo-1626132647523-66f5bf380027?auto=format&fit=crop&w=800&q=82"
+                },
+                {
+                    name: "Kashmiri Lamb Rogan Josh",
+                    author: "Chef Shivani",
+                    description: "A robust Kashmiri classic mutton curry cooked with aromatic fennel, dry ginger, and bright red chilies.",
+                    tags: ["Gluten-Free"], rating: 4.9,
+                    ingredients: [{name: "Lamb shoulder", qty: "500g"}, {name: "Kashmiri Chili", qty: "2 tbsp"}, {name: "Fennel Powder", qty: "1 tbsp"}, {name: "Mustard Oil", qty: "3 tbsp"}],
+                    steps: ["Sauté lamb cubes with whole spices.", "Add Kashmiri red chili paste slowly.", "Pour in fennel broth, cover and simmer."],
+                    image: "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=800&q=82"
+                },
+                {
+                    name: "Classic Paneer Tikka",
+                    author: "Chef Amrita",
+                    description: "Vibrant paneer cubes marinated in a spiced chickpea-flour and yogurt batter, char-broiled to perfection.",
+                    tags: ["Vegetarian", "Gluten-Free"], rating: 4.8,
+                    ingredients: [{name: "Paneer", qty: "400g"}, {name: "Yogurt", qty: "1/2 cup"}, {name: "Ajwain (Carom)", qty: "1 tsp"}, {name: "Turmeric", qty: "1/2 tsp"}],
+                    steps: ["Make a thick batter of curd and spices.", "Coat paneer blocks, onions, and capsicum.", "Skewer and grill till charred."],
+                    image: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=800&q=82"
+                },
+                {
+                    name: "Punjabi Palak Paneer",
+                    author: "Chef Sanjeev",
+                    description: "Soft Indian cottage cheese simmered in a decadent, garlicky cream-style spinach purée.",
+                    tags: ["Vegetarian", "Gluten-Free"], rating: 4.9,
+                    ingredients: [{name: "Spinach", qty: "1 bunch"}, {name: "Paneer", qty: "250g"}, {name: "Garlic cloves", qty: "6"}, {name: "Heavy Cream", qty: "3 tbsp"}],
+                    steps: ["Blanch and purée spinach leaves.", "Sauté garlic, green chilies, and onions.", "Add spinach and warm paneer.", "Finish with heavy cream."],
+                    image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=800&q=82"
+                },
+                {
+                    name: "Authentic Dal Makhani",
+                    author: "Chef Madhur",
+                    description: "Creamy black lentils and kidney beans slow-cooked overnight with clarified butter, cream, and plum tomatoes.",
+                    tags: ["Vegetarian", "Gluten-Free"], rating: 5.0,
+                    ingredients: [{name: "Black Lentils (Urad)", qty: "1 cup"}, {name: "Kidney beans (Rajma)", qty: "1/4 cup"}, {name: "Butter", qty: "4 tbsp"}, {name: "Cream", qty: "4 tbsp"}],
+                    steps: ["Slow cook lentils and rajma.", "Simmer with tomato purée and ginger-garlic.", "Mash gently while cooking.", "Finish with dollops of fresh butter and cream."],
+                    image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=800&q=82"
+                },
+                {
+                    name: "Goan Fish Curry",
+                    author: "Chef Maria",
+                    description: "Tender local fish steaks simmered in a luscious coconut gravy flavored with red chilies and sour tamarind.",
+                    tags: ["Gluten-Free", "Dairy-Free"], rating: 4.8,
+                    ingredients: [{name: "Kingfish sliced", qty: "400g"}, {name: "Grated Coconut", qty: "1 cup"}, {name: "Tamarind paste", qty: "2 tbsp"}, {name: "Kashmiri chilies", qty: "4"}],
+                    steps: ["Grind coconut, red chilies, turmeric into a fine paste.", "Simmer this paste with tamarind broth.", "Add fish steaks and simmer for 6 mins.", "Serve with steamed rice."],
+                    image: "https://images.unsplash.com/photo-1534080564583-6be75777b70a?auto=format&fit=crop&w=800&q=82"
+                },
+                {
+                    name: "Crispy Punjabi Samosas",
+                    author: "Chef Tarla",
+                    description: "Flaky, golden pastry pyramids loaded with a zesty, seasoned potato and green pea hash.",
+                    tags: ["Vegetarian"], rating: 4.9,
+                    ingredients: [{name: "Potatoes", qty: "4 medium"}, {name: "Maida Flour", qty: "2 cups"}, {name: "Coriander seeds", qty: "1 tbsp"}, {name: "Carom seeds (Ajwain)", qty: "1 tsp"}],
+                    steps: ["Make a firm dough with flour and carom seeds.", "Mash boiled potatoes with ground coriander and spices.", "Shape into triangles and pack with the potato mixture.", "Deep fry on low heat till crunchy and golden brown."],
+                    image: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=800&q=82"
+                },
+                {
+                    name: "South Indian Masala Dosa",
+                    author: "Chef Bala",
+                    description: "Crispy, paper-thin fermented rice crepe stuffed with a spiced turmeric potato masala and served with hot sambar.",
+                    tags: ["Vegetarian", "Gluten-Free"], rating: 4.9,
+                    ingredients: [{name: "Dosa Batter", qty: "3 cups"}, {name: "Potatoes boiled", qty: "3"}, {name: "Mustard seeds", qty: "1 tsp"}, {name: "Curry Leaves", qty: "10"}],
+                    steps: ["Tempering mustard seeds and curry leaves.", "Mash potatoes and sauté with onions and turmeric.", "Ladle batter onto a piping hot tawa.", "Spread thin, add potato masala, fold, and serve crispy."],
+                    image: "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=800&q=82"
+                },
+                {
+                    name: "Mumbai Pav Bhaji",
+                    author: "Chef Aditya",
+                    description: "Spicy, velvety mashed vegetable hash cooked on a flat tawa with loads of butter, served with soft toasted pav rolls.",
+                    tags: ["Vegetarian"], rating: 4.8,
+                    ingredients: [{name: "Mixed Vegetables", qty: "3 cups"}, {name: "Pav Bhaji Masala", qty: "2 tbsp"}, {name: "Butter", qty: "5 tbsp"}, {name: "Pav Buns", qty: "6"}],
+                    steps: ["Boil and mash vegetables perfectly.", "Cook onions and tomatoes with Pav Bhaji masala on a flat griddle.", "Combine mashed vegetables, water, and simmer with abundant butter.", "Toast buns with butter and serve hot with chopped onions."],
+                    image: "https://images.unsplash.com/photo-1505253716362-afaea1d3d1af?auto=format&fit=crop&w=800&q=82"
+                }
+            ];
+
+            let nextId = 7;
+
+            // Push the 12 handcrafted famous Indian recipes
+            for (let dish of indianFamousItems) {
+                recipes.push({
+                    id: nextId++,
+                    name: dish.name,
+                    author: dish.author,
+                    description: dish.description,
+                    cuisine: "Indian",
+                    difficulty: "Medium",
+                    prepTime: 20,
+                    cookTime: 35,
+                    servings: 4,
+                    tags: dish.tags,
+                    rating: dish.rating,
+                    ingredients: dish.ingredients,
+                    steps: dish.steps,
+                    emoji: "🥘",
+                    gradient: "linear-gradient(135deg, #FF6B35, #A03102)",
+                    image: dish.image
+                });
+            }
+
+            // Generate remaining 88 Indian recipes for a total of exactly 100 Indian recipes
+            const indianPrefixes = ["Peshawari", "Lucknowi", "Amritsari", "Goan Coastal", "Kashmiri", "Mughlai Royal", "Malabari", "Chettinad Spicy", "Rajasthani", "Bengali", "Gujarati", "Dhaba style", "Gourmet", "Sizzling", "Slow-Cooked", "Homestyle", "Classic", "Rich", "Shahi", "Kadhai"];
+            const indianDishes = [
+                { name: "Chicken Tikka Masala", tags: ["Gluten-Free"], ingredients: ["Chicken breast", "Yogurt", "Tikka base spices", "Cream", "Butter"] },
+                { name: "Paneer Makhani", tags: ["Vegetarian", "Gluten-Free"], ingredients: ["Paneer", "Tomato puree", "Butter", "Cashews", "Honey"] },
+                { name: "Mutton Biryani", tags: ["Gluten-Free"], ingredients: ["Mutton chunks", "Basmati Rice", "Saffron", "Rose essence", "Mint"] },
+                { name: "Prawn Balchao", tags: ["Dairy-Free"], ingredients: ["Prawns", "Goan chili paste", "Vinegar", "Onions", "Garlic"] },
+                { name: "Lamb Korma", tags: ["Gluten-Free"], ingredients: ["Lamb meat", "Yogurt", "Melon seeds", "Saffron", "Aromatic korma spices"] },
+                { name: "Dal Tadka", tags: ["Vegetarian", "Gluten-Free"], ingredients: ["Yellow lentils", "Garlic", "Cumin", "Clarified butter", "Ghee"] },
+                { name: "Malai Kofta", tags: ["Vegetarian"], ingredients: ["Paneer potato spheres", "Cashew butter", "Onion gravy", "Heavy Cream"] },
+                { name: "Aloo Gobi Sauté", tags: ["Vegetarian", "Gluten-Free", "Dairy-Free"], ingredients: ["Potatoes", "Cauliflower florets", "Turmeric", "Green Peas"] },
+                { name: "Kadhai Mushroom Masala", tags: ["Vegetarian", "Gluten-Free"], ingredients: ["Button mushrooms", "Capsicum", "Onions", "Fresh ginger", "Kadhai masala"] },
+                { name: "Fish Curry", tags: ["Dairy-Free"], ingredients: ["White fish steak", "Coconut milk", "Tamarind", "Mustard seeds", "Green chili"] },
+                { name: "Lamb Rogan Josh", tags: ["Gluten-Free"], ingredients: ["Lamb shoulder", "Kashmiri chilies", "Fennel powder", "Ginger powder"] },
+                { name: "Baingan Bharta", tags: ["Vegetarian", "Gluten-Free", "Dairy-Free"], ingredients: ["Roasted eggplant", "Green peas", "Onions", "Tomatoes", "Coriander"] },
+                { name: "Vegetable Dum Biryani", tags: ["Vegetarian", "Gluten-Free"], ingredients: ["Basmati rice", "French beans", "Carrots", "Mint leaves", "Saffron water"] },
+                { name: "Tandoori Soya Chaap", tags: ["Vegetarian"], ingredients: ["Soya rolls", "Yogurt", "Ginger paste", "Tandoori masala oil"] },
+                { name: "Gulab Jamun Dessert", tags: ["Vegetarian"], ingredients: ["Milk solids (khoa)", "Cardamom syrup", "Rose water", "Pistachios"] },
+                { name: "Mango Kulfi Cup", tags: ["Vegetarian", "Gluten-Free"], ingredients: ["Sweet cream", "Mango Pulp", "Saffron threads", "Cardamom"] }
+            ];
+
+            const indianAuthors = ["Chef Vikas", "Chef Ranveer", "Chef Kunal", "Chef Sanjeev", "Chef Tarla", "Chef Harpal", "Chef Amrita", "Chef Kapoor", "Chef Madhur", "Chef Shipra"];
+
+            let generatedIndianCount = 0;
+            while(generatedIndianCount < 88) {
+                const pref = indianPrefixes[Math.floor(Math.random() * indianPrefixes.length)];
+                const dishObj = indianDishes[Math.floor(Math.random() * indianDishes.length)];
+                const name = pref + " " + dishObj.name;
+                
+                // Avoid redundant naming if possible
+                if (recipes.some(r => r.name === name)) continue;
+
+                const rating = parseFloat((4.5 + Math.random() * 0.5).toFixed(1));
+                const author = indianAuthors[Math.floor(Math.random() * indianAuthors.length)];
+                const prep = 15 + Math.floor(Math.random() * 15);
+                const cook = 15 + Math.floor(Math.random() * 45);
+                const servings = 2 + Math.floor(Math.random() * 4);
+
+                let ingList = dishObj.ingredients.map(ing => ({ name: ing, qty: (1 + Math.floor(Math.random()*3)) + " portions" }));
+                ingList.push({ name: "Garam Masala Blend", qty: "1 tsp" });
+                ingList.push({ name: "Fresh Garlic & Ginger", qty: "2 tsp" });
+
+                recipes.push({
+                    id: nextId++,
+                    name: name,
+                    author: author,
+                    description: "An authentic, appetizing representation of " + dishObj.name + ", slow-cooked matching the royal tradition of " + pref + ".",
+                    cuisine: "Indian",
+                    difficulty: ["Easy", "Medium", "Hard"][Math.floor(Math.random() * 3)],
+                    prepTime: prep,
+                    cookTime: cook,
+                    servings: servings,
+                    tags: dishObj.tags,
+                    rating: rating,
+                    ingredients: ingList,
+                    steps: [
+                        "Marinate the main protein or vegetables with ginger, lemon juice, curd, and warm roasted spices.",
+                        "Heat cooking fat (ghee, butter, or mustard oil) and temper cumin, bay leaf, or cardamom.",
+                        "Incorporate the ground onion, tomatoes, and nut paste, and simmer slowly till oil separates on edges.",
+                        "Add the marinated base with a splash of hot water, simmer tenderly, and finish with fresh cilantro."
+                    ],
+                    emoji: "🥘",
+                    gradient: "linear-gradient(135deg, #FF6B35, #A03102)",
+                    image: getSpecificRecipeImage(name, "Indian")
+                });
+
+                generatedIndianCount++;
+            }
+
+            // 2. Generate exactly 894 recipes across the other 8 cuisines (approx 111-112 each) to reach exactly 1000 recipes
+            const nonIndianPools = {
+                "Italian": {
+                    dishes: ["Mushroom Risotto", "Spaghetti Carbonara", "Lasagna Bolognese", "Penne Arrabbiata", "Fettuccine Alfredo", "Gnocchi Cacio e Pepe", "Caprese Bruschetta", "Tuscan Herb Chicken", "Prawn Linguine", "Spinach & Ricotta Ravioli"],
+                    ingredients: ["Olive oil", "Parmigiano-Reggiano", "Fresh Basil", "Garlic cloves", "Cherry tomatoes", "Oregano", "Pine nuts", "Mozzarella", "Pecorino Romano"],
+                    steps: ["Boil the pasta in salted water.", "Sauté minced garlic and fresh herbs in olive oil.", "Carefully combine the ingredients, folding in fresh cheese.", "Finish with cracked black pepper and fresh basil."]
+                },
+                "Japanese": {
+                    dishes: ["Pork Tonkatsu", "Salmon Teriyaki", "Chicken Yakitori", "Tempura Bento", "Miso Ramen", "Beef Gyudon Bowl", "Vegetable Gyoza", "Crispy Agedashi Tofu", "Matcha Soba Noodles", "Sashimi Salad"],
+                    ingredients: ["Soy sauce", "Mirin", "Dashi", "Fresh ginger", "Spring onions", "Sesame oil", "Sake", "Nori sheets", "Panko breadcrumbs"],
+                    steps: ["Prepare authentic ingredients, trimming protein or boiling stock.", "Gently combine traditional soy sauce, mirin, and grated ginger.", "Cook on high heat, basting with savory umami glaze.", "Drizzle with sesame oil and green onions."]
+                },
+                "French": {
+                    dishes: ["Boeuf Bourguignon", "Coq au Vin", "Ratatouille Provencal", "French Onion Soup", "Quiche Lorraine", "Duck Confit", "Chocolate Soufflé", "Raspberry Eclairs", "Cassoulet Stew", "Bouillabaisse Marseille"],
+                    ingredients: ["Salted butter", "Dry red wine", "Heavy cream", "Shallots", "Thyme sprigs", "Bay leaves", "Cognac", "Truffle butter", "Button mushrooms"],
+                    steps: ["Sauté finely chopped shallots and fresh herbs in salted butter.", "Deglaze the cooking pan with red wine or cognac.", "Cover and slow-cook on low heat to allow flavor reduction.", "Stir in a splash of heavy cream before serving."]
+                },
+                "Mexican": {
+                    dishes: ["Carne Asada Tacos", "Chicken Enchiladas", "Beef Burrito", "Sizzling Fajitas", "Quesadilla Verde", "Beef Birria", "Chiles Rellenos", "Guacamole Nachos", "Pork Al Pastor Tacos", "Churros Cream"],
+                    ingredients: ["Jalapeños", "Fresh lime juice", "Cilantro", "Ground cumin", "Red onions", "Black beans", "Cotija cheese", "Chili powder"],
+                    steps: ["Season proteins with newly ground cumin and chili spices.", "Grill on high heat to lock in succulent, smoky flavors.", "Assemble using toasted warm tortillas.", "Top generously with fresh guacamole and chopped cilantro."]
+                },
+                "Mediterranean": {
+                    dishes: ["Greek Feta Salad", "Falafel Hummus Bowl", "Lamb Gyro Wrap", "Hummus with Roasted Olives", "Baked Sea Bass", "Moroccan Tagine", "Shakshuka Eggs", "Tabbouleh Salad", "Couscous bowl", "Chicken Shawarma"],
+                    ingredients: ["Extra-virgin olive oil", "Wild oregano", "Lemons", "Garlic paste", "Feta cheese", "Kalamata olives", "Tahini", "Cucumber", "Chickpeas"],
+                    steps: ["Whisk extra virgin olive oil with lemon juice and salt.", "Toss salad ingredients or sear seasoned proteins.", "Add roasted chickpeas, feta, or creamy tahini.", "Garnish with wild oregano and olives."]
+                },
+                "American": {
+                    dishes: ["Bacon Cheeseburger", "Spicy Buffalo Wings", "BBQ Pulled Pork", "Creamy Mac & Cheese", "Buttermilk Fried Chicken", "Clam Chowder", "Slow-Smoked Brisket", "Philly Cheesesteak", "Caesar Salad", "Loaded Baked Potato"],
+                    ingredients: ["Smoked bacon", "Sharp cheddar", "BBQ sauce", "Garlic powder", "Buttermilk", "Butter", "Sweet corn", "Black pepper"],
+                    steps: ["Season generously with sea salt, pepper, and garlic rub.", "Grill on high flame or smoke slowly with hardwood.", "Layer with crisp bacon, cheddar, or honey glaze.", "Serve hot, brushed with tangy sauce."]
+                },
+                "Dessert": {
+                    dishes: ["New York Cheesecake", "Tiramisu Espresso", "Chocolate Lava Cake", "Apple Cinnamon Pie", "Key Lime Tart", "Chocolate Fudge Brownie", "Lemon Meringue", "French Macarons", "Strawberry Shortcake", "Crème Brûlée"],
+                    ingredients: ["Granulated sugar", "Vanilla extract", "Heavy cream", "Butter", "Dark chocolate", "Cream cheese", "Fresh strawberries", "Cocoa powder"],
+                    steps: ["Whisk eggs with sugar, butter, or cream cheese.", "Infuse with vanilla extract or melted chocolate.", "Bake gently in a preheated oven or water bath.", "Allow to cool, then top with berries or cocoa."]
+                },
+                "Other": {
+                    dishes: ["Thai Green Curry", "Pad Thai Noodles", "Szechuan Beef", "Kung Pao Chicken", "Peking Duck", "Spanish Seafood Paella", "Vietnamese Pho", "Chicken Satay", "Spring Rolls", "Sweet & Sour Pork"],
+                    ingredients: ["Soy sauce", "Oyster sauce", "Lemongrass", "Red curry paste", "Coconut milk", "Ginger", "Thai basil", "Sesame seeds", "Jasmine rice"],
+                    steps: ["Warm red curry paste or ginger lemongrass base.", "Toss ingredients quickly in a wok on high heat.", "Deglaze with coconut milk and soy sauce.", "Finish with fresh Thai basil and sesame seeds."]
+                }
+            };
+
+            const prefixes = ["Artisanal", "Gourmet", "Rustic", "Classic", "Chef's Special", "Slow-Cooked", "Smoked", "Authentic", "Homestyle", "Flame-Broiled", "Crispy", "Savory", "Signature", "Award-Winning", "House-Cured"];
+            const authors = ["Chef Antonio", "Chef Sato", "Chef Marie", "Chef Luc", "Chef Giovanni", "Chef Pierre", "Chef Isabella", "Chef Elena", "Chef David", "Chef Yuki"];
+            const cuisinesList = Object.keys(nonIndianPools);
+
+            for(let i=0; i<894; i++) {
+                const cuisine = cuisinesList[i % cuisinesList.length];
+                const pool = nonIndianPools[cuisine];
+                const dishName = pool.dishes[Math.floor(Math.random() * pool.dishes.length)];
+                const pref = prefixes[Math.floor(Math.random() * prefixes.length)];
+                const fullName = pref + " " + dishName;
+
+                const rating = parseFloat((4.4 + Math.random() * 0.6).toFixed(1));
+                const author = authors[Math.floor(Math.random() * authors.length)];
+                const prep = 10 + Math.floor(Math.random() * 20);
+                const cook = 10 + Math.floor(Math.random() * 55);
+                const servings = i % 2 === 0 ? 2 : 4;
+
+                let ingredientsList = [
+                    { name: "Premium Fresh " + dishName.split(" ").slice(-1)[0], qty: "200g" }
+                ];
+                for(let j=0; j<3; j++) {
+                    const ing = pool.ingredients[Math.floor(Math.random() * pool.ingredients.length)];
+                    if (!ingredientsList.some(item => item.name === ing)) {
+                        ingredientsList.push({ name: ing, qty: "1 portion" });
+                    }
+                }
+
+                recipes.push({
+                    id: nextId++,
+                    name: fullName,
+                    author: author,
+                    description: "A gorgeous, culinary-crafted " + fullName + " prepared in the signature " + pref + " style using premium items.",
+                    cuisine: cuisine,
+                    difficulty: ["Easy", "Medium", "Hard"][Math.floor(Math.random() * 3)],
+                    prepTime: prep,
+                    cookTime: cook,
+                    servings: servings,
+                    tags: i % 2 === 0 ? ["Gourmet", "Classic"] : ["Chef Special", "Artisanal"],
+                    rating: rating,
+                    ingredients: ingredientsList,
+                    steps: pool.steps,
+                    emoji: "🍽️",
+                    gradient: "linear-gradient(135deg, #4B0082, #1A0033)",
+                    image: getSpecificRecipeImage(fullName, cuisine)
+                });
+            }
+        }
+
+        // Run the seeding immediately
+        seedLargeRecipeLibrary();
+
+        // === SPLASH SCREEN ANIMATION ===
+        function createCinematicEffects() {
+            const emberContainer = document.getElementById('ember-container');
+            const steamContainer = document.getElementById('steam-container');
+            
+            // Create Embers
+            for(let i=0; i<40; i++) {
+                let e = document.createElement('div');
+                e.className = 'ember';
+                let size = Math.random() * 6 + 2;
+                e.style.width = size + 'px';
+                e.style.height = size + 'px';
+                e.style.left = Math.random() * 100 + 'vw';
+                e.style.animation = `emberRise ${8 + Math.random()*10}s ease-in infinite`;
+                e.style.animationDelay = `${Math.random() * 5}s`;
+                emberContainer.appendChild(e);
+            }
+
+            // Create Steam
+            for(let i=0; i<10; i++) {
+                let s = document.createElement('div');
+                s.className = 'steam';
+                s.style.left = (Math.random() * 100 - 10) + 'vw';
+                s.style.width = Math.random() * 300 + 200 + 'px';
+                s.style.height = s.style.width;
+                s.style.animation = `steamRise ${15 + Math.random()*15}s linear infinite`;
+                s.style.animationDelay = `${Math.random() * 10}s`;
+                steamContainer.appendChild(s);
+            }
+        }
+
+        function setupPerspectiveInt() {
+            const wrapper = document.querySelector('.ramen-3d-wrapper');
+            const card = document.querySelector('.ramen-3d-card');
+            if (!wrapper || !card) return;
+
+            document.addEventListener('mousemove', (e) => {
+                const halfW = window.innerWidth / 2;
+                const halfH = window.innerHeight / 2;
+                const mouseX = (e.clientX - halfW) / halfW;
+                const mouseY = (e.clientY - halfH) / halfH;
+
+                const rotateY = mouseX * 28;
+                const rotateX = -mouseY * 28 + 25;
+
+                card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+        }
+        
+        let splashTimeout;
+        function initSplash() {
+            createCinematicEffects();
+            setupPerspectiveInt();
+            splashTimeout = setTimeout(() => {
+                skipSplash();
+            }, 8000);
+        }
+
+        function skipSplash() {
+            clearTimeout(splashTimeout);
+            const splash = document.getElementById('splash-screen');
+            splash.style.opacity = '0';
+            setTimeout(() => {
+                splash.style.display = 'none';
+                document.getElementById('auth-screen').classList.remove('hide');
+            }, 1500);
+        }
+
+        // === AUTH ===
+        function switchAuthTab(type) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('signin-form').classList.add('hide');
+            document.getElementById('signup-form').classList.add('hide');
+            
+            if(type === 'signin') {
+                document.querySelectorAll('.auth-tab')[0].classList.add('active');
+                document.getElementById('signin-form').classList.remove('hide');
+            } else {
+                document.querySelectorAll('.auth-tab')[1].classList.add('active');
+                document.getElementById('signup-form').classList.remove('hide');
+            }
+        }
+
+        function handleAuth(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                document.getElementById('auth-screen').classList.add('hide');
+                const mainApp = document.getElementById('main-app');
+                mainApp.classList.remove('hide');
+                setTimeout(() => { mainApp.style.opacity = '1'; }, 50);
+                initMainApp();
+            }, 1200);
+        }
+
+        function signOut() {
+            document.getElementById('main-app').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('main-app').classList.add('hide');
+                document.getElementById('auth-screen').classList.remove('hide');
+                const btn = document.querySelector('#signin-form button');
+                btn.innerHTML = 'Enter the Kitchen';
+                btn.disabled = false;
+            }, 500);
+        }
+
+        // === NAVIGATION ===
+        let currentPage = 'home';
+        function navigate(page) {
+            if(page === currentPage) return;
+            
+            const loader = document.getElementById('page-loader');
+            loader.classList.add('active');
+            
+            setTimeout(() => {
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                const links = Array.from(document.querySelectorAll('.nav-link'));
+                if(page === 'home') links[0].classList.add('active');
+                else if(page === 'recipe-book') links[1].classList.add('active');
+                else if(page === 'add-recipe') links[2].classList.add('active');
+
+                document.querySelectorAll('.page-content').forEach(p => p.classList.add('hide'));
+                document.getElementById('page-' + page).classList.remove('hide');
+                
+                currentPage = page;
+                window.scrollTo(0,0);
+                
+                if(page === 'recipe-book') renderRecipeBook();
+                document.getElementById('nav-links').classList.remove('active');
+                loader.classList.remove('active');
+            }, 400); 
+        }
+
+        function toggleMobileNav() {
+            document.getElementById('nav-links').classList.toggle('active');
+        }
+
+        // Ripple Effect attachment
+        document.addEventListener('click', function(e) {
+            if(e.target.classList.contains('btn-ripple')) {
+                const button = e.target;
+                const circle = document.createElement('span');
+                const diameter = Math.max(button.clientWidth, button.clientHeight);
+                const radius = diameter / 2;
+                circle.style.width = circle.style.height = `${diameter}px`;
+                circle.style.left = `${e.clientX - (button.getBoundingClientRect().left + radius)}px`;
+                circle.style.top = `${e.clientY - (button.getBoundingClientRect().top + radius)}px`;
+                circle.classList.add('ripple');
+                
+                const existing = button.querySelector('.ripple');
+                if(existing) existing.remove();
+                
+                button.appendChild(circle);
+            }
+        });
+
+        // Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        }
+
+        // Counter Animation
+        function animateCounters() {
+            const counters = document.querySelectorAll('.counter-up');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && !entry.target.hasAttribute('data-anim-done')) {
+                        const target = +entry.target.getAttribute('data-target');
+                        let count = 0;
+                        const updateCount = () => {
+                            count += target / 60;
+                            if(count < target) {
+                                entry.target.innerText = Math.ceil(count).toLocaleString();
+                                requestAnimationFrame(updateCount);
+                            } else {
+                                entry.target.innerText = target.toLocaleString() + (target > 500 ? '+' : '');
+                            }
+                        };
+                        updateCount();
+                        entry.target.setAttribute('data-anim-done', 'true');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.5 });
+            counters.forEach(c => observer.observe(c));
+        }
+
+        // === RENDERERS ===
+        function createHomeFeaturedCardHTML(r) {
+            const tagHTML = r.tags.slice(0,2).map(t => `<span class="tag-pill">${t}</span>`).join('');
+            const imgSrc = r.image || 'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=800&q=82';
+            return `
+                <div class="home-featured-card" onclick="openModal(${r.id})">
+                    <div class="img-area">
+                        <img src="${imgSrc}" alt="${r.name}" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=800&q=82';">
+                    </div>
+                    <div class="content">
+                        <div class="meta">
+                            <span><i class="far fa-clock"></i> ${r.prepTime + r.cookTime}m</span>
+                            <span>★ ${r.rating}</span>
+                        </div>
+                        <h3 class="title">${r.name}</h3>
+                        <div class="tags">
+                            <span class="tag-pill" style="border-color:var(--accent-burgundy); color:var(--text-cream); background: var(--accent-burgundy); font-size: 8px; padding: 1px 6px;">${r.cuisine}</span>
+                            ${tagHTML}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createRecipeCardHTML(r) {
+            const tagHTML = r.tags.map(t => `<span class="tag-pill">${t}</span>`).join('');
+            const imgSrc = r.image || 'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=800&q=82';
+            return `
+                <div class="recipe-card" onclick="openModal(${r.id})">
+                    <div class="img-area">
+                        <img src="${imgSrc}" alt="${r.name}" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=800&q=82';">
+                    </div>
+                    <div class="content">
+                        <div class="meta">
+                            <span><i class="far fa-clock"></i> ${r.prepTime + r.cookTime}m</span>
+                            <span>★ ${r.rating}</span>
+                        </div>
+                        <h3 class="title">${r.name}</h3>
+                        <p style="font-size: 0.85rem; color: rgba(245, 240, 232, 0.6); margin-bottom: 0.75rem; height: 40px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.4; font-family: var(--font-body);">
+                            ${r.description}
+                        </p>
+                        <div class="tags">
+                            <span class="tag-pill" style="border-color:var(--accent-burgundy); color:var(--text-cream); background: var(--accent-burgundy)">${r.cuisine}</span>
+                            ${tagHTML}
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; border-top: 1px solid rgba(212, 175, 55, 0.1); padding-top:1rem; margin-top:0.75rem">
+                            <span style="font-family: var(--font-accent); font-style:italic; font-size:0.85rem; color:rgba(245, 240, 232, 0.4)">by ${r.author}</span>
+                            <span style="color: var(--accent-gold); font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px;">View <i class="fas fa-arrow-right" style="font-size: 10px;"></i></span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function initMainApp() {
+            const recipeStat = document.getElementById('recipes-counter-stat');
+            if (recipeStat) {
+                recipeStat.setAttribute('data-target', recipes.length);
+            }
+            const featHtml = recipes.slice(0,3).map(createHomeFeaturedCardHTML).join('');
+            document.getElementById('home-featured-grid').innerHTML = featHtml;
+            const latestHtml = recipes.slice(3,9).map(createRecipeCardHTML).join('');
+            document.getElementById('home-latest-grid').innerHTML = latestHtml;
+            animateCounters();
+        }
+
+        function filterByCuisine(cuisine) {
+            document.getElementById('filter-cuisine').value = cuisine;
+            navigate('recipe-book');
+        }
+
+        let recipeBookLimit = 24;
+
+        function renderRecipeBook(resetLimit = true) {
+            if (resetLimit) {
+                recipeBookLimit = 24;
+            }
+
+            const search = document.getElementById('search-bar').value.toLowerCase();
+            const cuisine = document.getElementById('filter-cuisine').value;
+            const difficulty = document.getElementById('filter-difficulty').value;
+
+            let filtered = recipes.filter(r => {
+                const matchSearch = r.name.toLowerCase().includes(search) || r.description.toLowerCase().includes(search);
+                const matchCuisine = cuisine === 'All' || r.cuisine === cuisine;
+                const matchDiff = difficulty === 'All' || r.difficulty === difficulty;
+                return matchSearch && matchCuisine && matchDiff;
+            });
+
+            const grid = document.getElementById('recipe-book-grid');
+            const emptyState = document.getElementById('empty-state');
+            const loadMoreCont = document.getElementById('load-more-container');
+
+            if(filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hide');
+                if (loadMoreCont) loadMoreCont.innerHTML = '';
+            } else {
+                emptyState.classList.add('hide');
+                
+                // Paginate: get subset to display
+                const paginatedSubset = filtered.slice(0, recipeBookLimit);
+                grid.innerHTML = paginatedSubset.map(createRecipeCardHTML).join('');
+
+                // Update "Load More" controls
+                if (loadMoreCont) {
+                    if (filtered.length > recipeBookLimit) {
+                        loadMoreCont.innerHTML = `
+                            <div style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem; font-family: var(--font-mono);">
+                                Showing ${recipeBookLimit} of ${filtered.length} recipes
+                            </div>
+                            <span class="outline-btn" style="padding: 12px 35px; cursor: pointer; border-color: var(--accent-gold); color: var(--accent-gold); font-weight: 600; letter-spacing: 0.1em;" onclick="loadMoreRecipes()">LOAD MORE RECIPES</span>
+                        `;
+                    } else {
+                        loadMoreCont.innerHTML = `
+                            <div style="color: var(--text-muted); font-size: 0.9rem; margin-top: 1rem; font-family: var(--font-mono);">
+                                Showing all ${filtered.length} recipes
+                            </div>
+                        `;
+                    }
+                }
+            }
+        }
+
+        function loadMoreRecipes() {
+            recipeBookLimit += 24;
+            renderRecipeBook(false); // Do not reset limit
+        }
+
+        // === MODAL ===
+        function openModal(id) {
+            const r = recipes.find(x => x.id === id);
+            if(!r) return;
+            const modal = document.getElementById('recipe-modal');
+            const contentBox = document.getElementById('modal-content');
+            
+            const ingHtml = r.ingredients.map(i => `<li onclick="this.classList.toggle('checked')"><span>${i.name}</span> <span style="color:var(--text-muted); font-family:var(--font-accent); font-style:italic;">${i.qty}</span></li>`).join('');
+            const stepHtml = r.steps.map(s => `<li>${s}</li>`).join('');
+            const tagHtml = r.tags.map(t => `<span class="tag-pill">${t}</span>`).join('');
+
+            contentBox.innerHTML = `
+                <div class="close-modal" onclick="closeModal(event)"><i class="fas fa-times"></i></div>
+                <div class="modal-hero">
+                    <img src="${r.image || 'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=800&q=82'}" alt="${r.name}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=800&q=82';">
+                </div>
+                <div class="modal-body">
+                    <div style="text-align:center; margin-bottom: 2rem;">
+                        <div class="tags" style="justify-content:center; margin-bottom:1rem;">
+                            <span class="tag-pill" style="border-color:var(--accent-burgundy); color:var(--text-cream); background: var(--accent-burgundy)">${r.cuisine}</span>
+                            ${tagHtml}
+                        </div>
+                        <h2 class="logo gold-text" style="font-size:3.5rem; line-height:1.1; margin-bottom:0.5rem;">${r.name}</h2>
+                        <p style="font-family:var(--font-accent); font-style:italic; font-size:1.2rem; color:var(--text-muted)">by ${r.author}</p>
+                    </div>
+                    
+                    <div class="modal-meta-row">
+                        <div style="text-align:center; flex:1">
+                            <i class="far fa-clock" style="color:var(--accent-gold); font-size:1.5rem; margin-bottom:5px;"></i>
+                            <div style="font-weight:bold; font-size:1.1rem">${r.prepTime + r.cookTime} m</div>
+                            <div style="font-size:0.8rem; color:var(--text-muted); text-transform:uppercase">Total Time</div>
+                        </div>
+                        <div style="text-align:center; flex:1; border-left:1px solid var(--glass-border); border-right:1px solid var(--glass-border)">
+                            <i class="fas fa-user-friends" style="color:var(--accent-gold); font-size:1.5rem; margin-bottom:5px;"></i>
+                            <div style="font-weight:bold; font-size:1.1rem">${r.servings}</div>
+                            <div style="font-size:0.8rem; color:var(--text-muted); text-transform:uppercase">Servings</div>
+                        </div>
+                        <div style="text-align:center; flex:1;">
+                            <i class="fas fa-burn" style="color:var(--accent-gold); font-size:1.5rem; margin-bottom:5px;"></i>
+                            <div style="font-weight:bold; font-size:1.1rem">${r.difficulty}</div>
+                            <div style="font-size:0.8rem; color:var(--text-muted); text-transform:uppercase">Difficulty</div>
+                        </div>
+                    </div>
+                    
+                    <p style="font-size:1.1rem; line-height:1.8; margin-bottom: 3rem; text-align:center;">"${r.description}"</p>
+
+                    <div class="recipe-grid-2">
+                        <div>
+                            <h3 class="logo" style="color:var(--accent-gold); font-size: 2rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px; margin-bottom: 20px;">Ingredients</h3>
+                            <ul class="ingredients-list" style="list-style:none; padding:0;">${ingHtml}</ul>
+                        </div>
+                        <div>
+                            <h3 class="logo" style="color:var(--accent-gold); font-size: 2rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px; margin-bottom: 20px;">Method</h3>
+                            <ul class="steps-list">${stepHtml}</ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            modal.style.display = 'flex';
+            setTimeout(() => { contentBox.classList.add('show'); }, 10);
+        }
+
+        function closeModal(e) {
+            if(e.target === document.getElementById('recipe-modal') || e.target.closest('.close-modal')) {
+                const contentBox = document.getElementById('modal-content');
+                contentBox.classList.remove('show');
+                setTimeout(() => { document.getElementById('recipe-modal').style.display = 'none'; }, 400); 
+            }
+        }
+
+        // === FORM HANDLING ===
+        function addIngredientRow() {
+            const container = document.getElementById('ingredients-container');
+            const row = document.createElement('div');
+            row.className = 'dynamic-row';
+            row.innerHTML = `
+                <input type="text" class="form-control" placeholder="Ingredient" required style="flex:2;">
+                <input type="text" class="form-control" placeholder="Qty" required style="flex:1;">
+                <button type="button" class="remove-btn" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+            `;
+            container.appendChild(row);
+        }
+        
+        function addStepRow() {
+            const container = document.getElementById('steps-container');
+            const count = container.children.length + 1;
+            const row = document.createElement('div');
+            row.className = 'dynamic-row';
+            row.innerHTML = `
+                <span style="color: var(--accent-gold); font-family: var(--font-display); font-size: 1.5rem; width: 30px;">${count}.</span>
+                <textarea class="form-control" placeholder="Describe this step..." required rows="2" style="flex:1;"></textarea>
+                <button type="button" class="remove-btn" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+            `;
+            container.appendChild(row);
+        }
+
+        function updateStepNumbers() {
+            const rows = document.getElementById('steps-container').children;
+            for(let i=0; i<rows.length; i++) {
+                rows[i].querySelector('span').innerText = (i+1) + '.';
+            }
+        }
+
+        const stepsObserver = new MutationObserver(updateStepNumbers);
+        window.addEventListener('DOMContentLoaded', () => {
+            const stepsContainer = document.getElementById('steps-container');
+            if (stepsContainer) {
+               stepsObserver.observe(stepsContainer, { childList: true });
+            }
+            initSplash();
+        });
+
+        function submitRecipe(e) {
+            e.preventDefault();
+            
+            const ingRows = document.getElementById('ingredients-container').children;
+            let ingArray = [];
+            for(let r of ingRows) {
+                const inputs = r.querySelectorAll('input');
+                ingArray.push({ name: inputs[0].value, qty: inputs[1].value });
+            }
+
+            const stepRows = document.getElementById('steps-container').children;
+            let stepArray = [];
+            for(let r of stepRows) {
+                stepArray.push(r.querySelector('textarea').value);
+            }
+
+            const checkboxes = document.getElementById('form-tags').querySelectorAll('input:checked');
+            let tagsArray = Array.from(checkboxes).map(cb => cb.value);
+
+            const randomEmoji = emojis[Math.floor(Math.random()*emojis.length)];
+            const randomGradient = gradients[Math.floor(Math.random()*gradients.length)];
+            const recipeName = document.getElementById('form-name').value;
+            const recipeCuisine = document.getElementById('form-cuisine').value;
+            const userImg = document.getElementById('form-image').value || getSpecificRecipeImage(recipeName, recipeCuisine);
+
+            const newRecipe = {
+                id: Date.now(),
+                name: document.getElementById('form-name').value,
+                description: document.getElementById('form-desc').value,
+                cuisine: document.getElementById('form-cuisine').value,
+                difficulty: document.getElementById('form-difficulty').value,
+                prepTime: parseInt(document.getElementById('form-prep').value) || 0,
+                cookTime: parseInt(document.getElementById('form-cook').value) || 0,
+                servings: parseInt(document.getElementById('form-servings').value) || 2,
+                tags: tagsArray,
+                ingredients: ingArray,
+                steps: stepArray,
+                author: "Chef (You)",
+                rating: 5.0,
+                emoji: randomEmoji,
+                gradient: randomGradient,
+                image: userImg
+            };
+
+            recipes.unshift(newRecipe);
+            initMainApp(); 
+            
+            showToast("Your recipe is now live! 🍽️");
+            e.target.reset();
+            updateDefaultImage();
+            document.getElementById('char-count').innerText = "0";
+            
+            document.getElementById('ingredients-container').innerHTML = `
+                <div class="dynamic-row">
+                    <input type="text" class="form-control" placeholder="Ingredient" required style="flex:2;">
+                    <input type="text" class="form-control" placeholder="Qty" required style="flex:1;">
+                    <button type="button" class="remove-btn" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+                </div>
+            `;
+            document.getElementById('steps-container').innerHTML = `
+                <div class="dynamic-row">
+                    <span style="color: var(--accent-gold); font-family: var(--font-display); font-size: 1.5rem; width: 30px;">1.</span>
+                    <textarea class="form-control" placeholder="Describe this step..." required rows="2" style="flex:1;"></textarea>
+                    <button type="button" class="remove-btn" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+                </div>
+            `;
+
+            setTimeout(() => { navigate('recipe-book'); }, 1000);
+        }
+    </script>
+</body>
+</html>

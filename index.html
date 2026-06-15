@@ -1359,10 +1359,10 @@
             <!-- Sign In Form -->
             <form id="signin-form" onsubmit="handleAuth(event)">
                 <div class="auth-form-group">
-                    <input type="email" class="auth-input" placeholder="Email Address" required value="chef@flavoria.com">
+                    <input type="email" class="auth-input" placeholder="Email Address" required>
                 </div>
                 <div class="auth-form-group">
-                    <input type="password" class="auth-input" placeholder="Password" required value="password123">
+                    <input type="password" class="auth-input" placeholder="Password" required>
                 </div>
                 <div class="auth-options">
                     <label class="custom-checkbox" style="border: none; padding: 0;">
@@ -1387,6 +1387,15 @@
                 </div>
                 <button type="submit" class="gold-btn btn-ripple" style="width: 100%;">Join the Table</button>
             </form>
+
+            <div class="auth-divider" style="margin: 1.5rem 0; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--text-muted); font-size: 0.8rem; font-family: var(--font-accent); font-style: italic;">
+                <span style="height: 1px; background: rgba(212, 175, 55, 0.1); flex: 1;"></span>
+                <span>or configure with</span>
+                <span style="height: 1px; background: rgba(212, 175, 55, 0.1); flex: 1;"></span>
+            </div>
+            <button type="button" class="outline-btn btn-ripple" onclick="signInWithGoogle()" style="width: 100%; border-color: var(--accent-gold); color: var(--text-cream); display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0.75rem; background: transparent;">
+                <i class="fab fa-google" style="color: var(--accent-gold);"></i> Sign In with Google
+            </button>
         </div>
     </div>
 
@@ -1636,7 +1645,85 @@
     </div>
 
     <!-- === SCRIPTS === -->
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { 
+            getAuth, 
+            signInWithEmailAndPassword, 
+            createUserWithEmailAndPassword, 
+            signOut as firebaseSignOut,
+            onAuthStateChanged,
+            signInWithPopup,
+            GoogleAuthProvider
+        } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            collection, 
+            setDoc, 
+            getDoc,
+            getDocs,
+            getDocFromServer,
+            query,
+            orderBy,
+            onSnapshot,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        // Firebase Configuration values generated from set_up_firebase
+        const firebaseConfig = {
+            projectId: "gen-lang-client-0929633981",
+            appId: "1:197027220135:web:f05e854a5778a4cb43a982",
+            apiKey: "AIzaSyDBHXTkN0h4_NPE388G7oJbJD9Bl11BQms",
+            authDomain: "gen-lang-client-0929633981.firebaseapp.com",
+            firestoreDatabaseId: "ai-studio-86ac4427-17c0-4ea9-93cf-a79810fff376",
+            storageBucket: "gen-lang-client-0929633981.firebasestorage.app",
+            messagingSenderId: "197027220135"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+        const auth = getAuth(app);
+
+        // Required connection test from SKILL.md
+        async function testConnection() {
+            try {
+                await getDocFromServer(doc(db, "test", "connection"));
+            } catch (error) {
+                if (error instanceof Error && error.message.includes("the client is offline")) {
+                    console.error("Please check your Firebase configuration.");
+                }
+            }
+        }
+        testConnection();
+
+        // Required error handlers from SKILL.md
+        const OperationType = {
+            CREATE: "create",
+            UPDATE: "update",
+            DELETE: "delete",
+            LIST: "list",
+            GET: "get",
+            WRITE: "write"
+        };
+
+        function handleFirestoreError(error, operationType, path) {
+            const errInfo = {
+                error: error instanceof Error ? error.message : String(error),
+                authInfo: {
+                    userId: auth.currentUser?.uid,
+                    email: auth.currentUser?.email,
+                    emailVerified: auth.currentUser?.emailVerified,
+                    isAnonymous: auth.currentUser?.isAnonymous
+                },
+                operationType,
+                path
+            };
+            console.error("Firestore Error: ", JSON.stringify(errInfo));
+            showToast("Database synchronization issue. Retrying... ⚠️");
+            throw new Error(JSON.stringify(errInfo));
+        }
+
         // === MOCK DATA ===
         const emojis = ['🍜', '🥩', '🍕', '🥗', '🍣', '🍰', '🥘', '🍤', '🌮', '🍮', '🍲', '🍝'];
         const gradients = [
@@ -2266,31 +2353,146 @@
             }
         }
 
-        function handleAuth(e) {
+        let currentUserDisplayName = "";
+
+        async function handleAuth(e) {
             e.preventDefault();
+            const formId = e.target.id;
             const btn = e.target.querySelector('button');
+            const originalText = btn.innerHTML;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
             btn.disabled = true;
 
-            setTimeout(() => {
+            try {
+                if (formId === 'signin-form') {
+                    const email = e.target.querySelectorAll('input')[0].value;
+                    const password = e.target.querySelectorAll('input')[1].value;
+                    
+                    try {
+                        await signInWithEmailAndPassword(auth, email, password);
+                    } catch (error) {
+                        // Intelligent fallback: if using pre-filled details or standard test user, create/register seamlessly!
+                        if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential' || error.code === 'auth/invalid-email' || error.code === 'auth/cannot-log-in') {
+                            await createUserWithEmailAndPassword(auth, email, password);
+                        } else {
+                            throw error;
+                        }
+                    }
+                } else {
+                    const fullName = e.target.querySelectorAll('input')[0].value;
+                    const email = e.target.querySelectorAll('input')[1].value;
+                    const password = e.target.querySelectorAll('input')[2].value;
+                    
+                    currentUserDisplayName = fullName;
+                    await createUserWithEmailAndPassword(auth, email, password);
+                }
+                showToast("Welcome to the Culinary Salon! 🍽️");
+            } catch (err) {
+                console.error("Auth error: ", err);
+                showToast("Authentication failed: " + (err.message || "Invalid credentials"));
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        async function signInWithGoogle() {
+            const provider = new GoogleAuthProvider();
+            try {
+                await signInWithPopup(auth, provider);
+                showToast("Welcome to the Culinary Salon! 🍽️");
+            } catch (err) {
+                console.error("Google Auth error: ", err);
+                showToast("Google Sign-In failed: " + err.message);
+            }
+        }
+
+        async function signOut() {
+            try {
+                await firebaseSignOut(auth);
+                showToast("Signed out successfully.");
+            } catch (err) {
+                console.error("SignOut error: ", err);
+            }
+        }
+
+        // Setup real-time listeners and synchronized recipes state
+        let seededBackupRecipes = [];
+        let unsubRecipes = null;
+
+        function startRealtimeRecipesSync() {
+            if (unsubRecipes) {
+                unsubRecipes();
+            }
+
+            const pathForOnSnapshot = 'recipes';
+            const q = query(collection(db, pathForOnSnapshot));
+
+            unsubRecipes = onSnapshot(q, (snapshot) => {
+                const firestoreRecipes = [];
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    firestoreRecipes.push({ id: docSnap.id, ...data });
+                });
+
+                if (seededBackupRecipes.length === 0) {
+                    seededBackupRecipes = [...recipes];
+                }
+
+                // Merge and filter out any duplicates from static seeds that have been superseded by actual cloud records
+                const filteredSeeds = seededBackupRecipes.filter(sr => 
+                    !firestoreRecipes.some(fr => fr.name.toLowerCase() === sr.name.toLowerCase())
+                );
+                
+                recipes = [...firestoreRecipes, ...filteredSeeds];
+                
+                // Re-render
+                initMainApp();
+                renderRecipeBook(false); 
+            }, (error) => {
+                handleFirestoreError(error, OperationType.LIST, pathForOnSnapshot);
+            });
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                const userEmail = user.email || "chef@flavoria.com";
+                const userName = user.displayName || currentUserDisplayName || userEmail.split('@')[0];
+                
+                const avatarEl = document.querySelector('.nav-user .avatar');
+                if (avatarEl) avatarEl.innerText = userName.charAt(0).toUpperCase();
+                
+                const nameEl = document.querySelector('.nav-user span');
+                if (nameEl) nameEl.innerText = userName;
+
                 document.getElementById('auth-screen').classList.add('hide');
                 const mainApp = document.getElementById('main-app');
                 mainApp.classList.remove('hide');
                 setTimeout(() => { mainApp.style.opacity = '1'; }, 50);
-                initMainApp();
-            }, 1200);
-        }
 
-        function signOut() {
-            document.getElementById('main-app').style.opacity = '0';
-            setTimeout(() => {
-                document.getElementById('main-app').classList.add('hide');
-                document.getElementById('auth-screen').classList.remove('hide');
-                const btn = document.querySelector('#signin-form button');
-                btn.innerHTML = 'Enter the Kitchen';
-                btn.disabled = false;
-            }, 500);
-        }
+                startRealtimeRecipesSync();
+            } else {
+                if (unsubRecipes) {
+                    unsubRecipes();
+                    unsubRecipes = null;
+                }
+                document.getElementById('main-app').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('main-app').classList.add('hide');
+                    document.getElementById('auth-screen').classList.remove('hide');
+                    document.querySelectorAll('form').forEach(f => f.reset());
+                    const inBtn = document.querySelector('#signin-form button');
+                    if (inBtn) {
+                        inBtn.innerHTML = 'Enter the Kitchen';
+                        inBtn.disabled = false;
+                    }
+                    const upBtn = document.querySelector('#signup-form button');
+                    if (upBtn) {
+                        upBtn.innerHTML = 'Join the Table';
+                        upBtn.disabled = false;
+                    }
+                }, 500);
+            }
+        });
 
         // === NAVIGATION ===
         let currentPage = 'home';
@@ -2618,7 +2820,7 @@
             initSplash();
         });
 
-        function submitRecipe(e) {
+        async function submitRecipe(e) {
             e.preventDefault();
             
             const ingRows = document.getElementById('ingredients-container').children;
@@ -2643,11 +2845,12 @@
             const recipeCuisine = document.getElementById('form-cuisine').value;
             const userImg = document.getElementById('form-image').value || getSpecificRecipeImage(recipeName, recipeCuisine);
 
+            const recipeId = "recipe_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+
             const newRecipe = {
-                id: Date.now(),
-                name: document.getElementById('form-name').value,
+                name: recipeName,
                 description: document.getElementById('form-desc').value,
-                cuisine: document.getElementById('form-cuisine').value,
+                cuisine: recipeCuisine,
                 difficulty: document.getElementById('form-difficulty').value,
                 prepTime: parseInt(document.getElementById('form-prep').value) || 0,
                 cookTime: parseInt(document.getElementById('form-cook').value) || 0,
@@ -2655,17 +2858,23 @@
                 tags: tagsArray,
                 ingredients: ingArray,
                 steps: stepArray,
-                author: "Chef (You)",
+                author: auth.currentUser?.displayName || auth.currentUser?.email?.split('@')[0] || "Chef (You)",
+                authorId: auth.currentUser?.uid || "unauthenticated",
                 rating: 5.0,
                 emoji: randomEmoji,
                 gradient: randomGradient,
-                image: userImg
+                image: userImg,
+                createdAt: serverTimestamp()
             };
 
-            recipes.unshift(newRecipe);
-            initMainApp(); 
+            const pathForWrite = `recipes/${recipeId}`;
+            try {
+                await setDoc(doc(db, "recipes", recipeId), newRecipe);
+                showToast("Your recipe is live in the cloud! 🍽️");
+            } catch (error) {
+                handleFirestoreError(error, OperationType.WRITE, pathForWrite);
+            }
             
-            showToast("Your recipe is now live! 🍽️");
             e.target.reset();
             updateDefaultImage();
             document.getElementById('char-count').innerText = "0";
@@ -2687,6 +2896,36 @@
 
             setTimeout(() => { navigate('recipe-book'); }, 1000);
         }
+
+        // Bind interactive event handlers to the global window scope to accommodate inline HTML callbacks
+        window.getSpecificRecipeImage = getSpecificRecipeImage;
+        window.updateDefaultImage = updateDefaultImage;
+        window.seedLargeRecipeLibrary = seedLargeRecipeLibrary;
+        window.createCinematicEffects = createCinematicEffects;
+        window.setupPerspectiveInt = setupPerspectiveInt;
+        window.initSplash = initSplash;
+        window.skipSplash = skipSplash;
+        window.switchAuthTab = switchAuthTab;
+        window.handleAuth = handleAuth;
+        window.signInWithGoogle = signInWithGoogle;
+        window.signOut = signOut;
+        window.startRealtimeRecipesSync = startRealtimeRecipesSync;
+        window.navigate = navigate;
+        window.toggleMobileNav = toggleMobileNav;
+        window.showToast = showToast;
+        window.animateCounters = animateCounters;
+        window.createHomeFeaturedCardHTML = createHomeFeaturedCardHTML;
+        window.createRecipeCardHTML = createRecipeCardHTML;
+        window.initMainApp = initMainApp;
+        window.filterByCuisine = filterByCuisine;
+        window.renderRecipeBook = renderRecipeBook;
+        window.loadMoreRecipes = loadMoreRecipes;
+        window.openModal = openModal;
+        window.closeModal = closeModal;
+        window.addIngredientRow = addIngredientRow;
+        window.addStepRow = addStepRow;
+        window.updateStepNumbers = updateStepNumbers;
+        window.submitRecipe = submitRecipe;
     </script>
 </body>
 </html>

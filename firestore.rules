@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Default Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Safety Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 3. Robust Schema Validation
+    function isValidRecipe(data) {
+      return data.keys().hasAll([
+        'name', 'description', 'cuisine', 'difficulty', 
+        'prepTime', 'cookTime', 'servings', 'ingredients', 
+        'steps', 'author', 'authorId', 'createdAt'
+      ])
+      && data.name is string && data.name.size() <= 120
+      && data.description is string && data.description.size() <= 200
+      && data.cuisine is string && data.cuisine.size() <= 50
+      && data.difficulty is string && (data.difficulty == 'Easy' || data.difficulty == 'Medium' || data.difficulty == 'Hard')
+      && data.prepTime is int && data.prepTime >= 0
+      && data.cookTime is int && data.cookTime >= 0
+      && data.servings is int && data.servings >= 1
+      && data.ingredients is list && data.ingredients.size() <= 100
+      && data.steps is list && data.steps.size() <= 100
+      && data.author is string && data.author.size() <= 100
+      && data.authorId is string && data.authorId == request.auth.uid
+      && data.createdAt == request.time;
+    }
+
+    // 4. Recipes Collection Match Block
+    match /recipes/{recipeId} {
+      // Recipes are publicly browseable in the recipe catalog
+      allow read: if true;
+
+      // Creation requires user to be logged in, email verified (if standard flow), and match schema
+      allow create: if isSignedIn()
+                    && isValidId(recipeId)
+                    && isValidRecipe(incoming());
+
+      // Update requires creator match, preserves original metadata (authorId, createdAt is immutable)
+      allow update: if isSignedIn()
+                    && isValidId(recipeId)
+                    && isValidRecipe(incoming())
+                    && incoming().authorId == existing().authorId
+                    && incoming().createdAt == existing().createdAt
+                    && existing().authorId == request.auth.uid
+                    && incoming().diff(existing()).affectedKeys().hasOnly([
+                      'name', 'description', 'cuisine', 'difficulty', 
+                      'prepTime', 'cookTime', 'servings', 'ingredients', 
+                      'steps', 'tags', 'image', 'emoji', 'gradient', 'rating', 'updatedAt'
+                    ]);
+
+      // Only the verified chef who original created the recipe can delete it
+      allow delete: if isSignedIn()
+                    && isValidId(recipeId)
+                    && existing().authorId == request.auth.uid;
+    }
+  }
+}

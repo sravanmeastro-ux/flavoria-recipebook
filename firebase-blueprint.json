@@ -1,0 +1,102 @@
+{
+  "entities": {
+    "Recipe": {
+      "title": "Recipe",
+      "description": "A curated high-luxury fine-dining recipe with global cuisines",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier of the recipe"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the dish"
+        },
+        "description": {
+          "type": "string",
+          "description": "A short, appetizing description of the dish"
+        },
+        "cuisine": {
+          "type": "string",
+          "description": "Cuisine type (e.g., Italian, Indian, Japanese, Mexican, French, Mediterranean, American, Other)"
+        },
+        "difficulty": {
+          "type": "string",
+          "description": "Difficulty level (Easy, Medium, Hard)"
+        },
+        "prepTime": {
+          "type": "integer",
+          "description": "Preparation time in minutes"
+        },
+        "cookTime": {
+          "type": "integer",
+          "description": "Cooking time in minutes"
+        },
+        "servings": {
+          "type": "integer",
+          "description": "Number of servings"
+        },
+        "tags": {
+          "type": "array",
+          "description": "List of search or characteristic tags"
+        },
+        "ingredients": {
+          "type": "array",
+          "description": "List of ingredient objects containing name and qty"
+        },
+        "steps": {
+          "type": "array",
+          "description": "Ordered steps or stages of preparation"
+        },
+        "author": {
+          "type": "string",
+          "description": "Name/ID of the representing chef"
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the recipe creator"
+        },
+        "rating": {
+          "type": "number",
+          "description": "The average dynamic safety rating"
+        },
+        "emoji": {
+          "type": "string",
+          "description": "A thematic culinary emoji representation"
+        },
+        "gradient": {
+          "type": "string",
+          "description": "A CSS linear gradient code background"
+        },
+        "image": {
+          "type": "string",
+          "description": "URL to a photorealistic high-res recipe visual"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "cuisine",
+        "difficulty",
+        "prepTime",
+        "cookTime",
+        "servings",
+        "ingredients",
+        "steps",
+        "author"
+      ]
+    }
+  },
+  "firestore": {
+    "recipes": {
+      "schema": "Recipe",
+      "description": "Global list of culinary recipes"
+    }
+  }
+}

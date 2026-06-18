@@ -1630,6 +1630,65 @@
         <div class="modal-content" id="modal-content"></div>
     </div>
 
+    <!-- FIREBASE SETUP CONSOLE GUIDE MODAL -->
+    <div class="modal-overlay" id="firebase-guide-modal" onclick="closeFirebaseGuideModal(event)" style="display: none; align-items: center; justify-content: center; z-index: 10000; background: rgba(14, 11, 8, 0.95); position: fixed; top: 0; left: 0; width: 100%; height: 100%;">
+        <div class="modal-content" style="max-width: 550px; background: #14110f; border: 1px solid var(--accent-gold); padding: 2.5rem; border-radius: 12px; box-shadow: 0 15px 50px rgba(0,0,0,0.9); position: relative; margin: 1.5rem;" onclick="event.stopPropagation()">
+            <div class="close-modal" onclick="closeFirebaseGuideModal(event)" style="position: absolute; top: 1.25rem; right: 1.25rem; cursor: pointer; color: var(--accent-gold); font-size: 1.25rem; transition: transform 0.2s;"><i class="fas fa-times"></i></div>
+            
+            <div style="text-align: center; margin-bottom: 1.75rem;">
+                <div style="font-size: 3rem; margin-bottom: 0.5rem; color: var(--accent-gold); filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.3));">🔑</div>
+                <h2 style="font-family: var(--font-display); color: var(--text-cream); margin-bottom: 0.5rem; font-size: 1.75rem; letter-spacing: 0.05em;">Authentication Setup Required</h2>
+                <p style="color: var(--text-muted); font-size: 0.95rem; font-family: var(--font-accent); font-style: italic;">Activate Email / Google Sign-In in your Firebase Console</p>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 1.25rem; color: var(--text-cream); font-size: 0.95rem; line-height: 1.5;">
+                <div style="background: rgba(212, 175, 55, 0.05); border-left: 3px solid var(--accent-gold); padding: 1rem; border-radius: 4px; font-size: 0.9rem; color: rgba(245, 240, 232, 0.9);">
+                    <strong style="color: var(--accent-gold);">The Cause:</strong> 
+                    Firebase rejects authentication because the <strong style="color: var(--accent-gold);">Email/Password</strong> provider is default-disabled in your project console. Let's enable it in 60 seconds!
+                </div>
+                
+                <div>
+                    <h4 style="color: var(--accent-gold); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 10px; font-weight: 600;">
+                        <span style="background: var(--accent-gold); color: #14110f; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold;">1</span>
+                        Open Google Firebase Console
+                    </h4>
+                    <p style="color: var(--text-muted); margin-left: 2rem; font-size: 0.9rem;">
+                        Click below to open the Sign-In providers settings for your project:<br>
+                        <a href="https://console.firebase.google.com/project/gen-lang-client-0929633981/authentication/providers" target="_blank" style="color: var(--accent-gold); text-decoration: underline; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; margin-top: 0.5rem;">
+                            Go to Firebase Auth Console <i class="fas fa-external-link-alt" style="font-size: 0.8rem;"></i>
+                        </a>
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 style="color: var(--accent-gold); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 10px; font-weight: 600;">
+                        <span style="background: var(--accent-gold); color: #14110f; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold;">2</span>
+                        Enable Email & Password Setup
+                    </h4>
+                    <ul style="color: var(--text-muted); margin-left: 2rem; list-style-type: none; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem;">
+                        <li style="display: flex; align-items: flex-start; gap: 6px;"><span style="color: var(--accent-gold);">•</span> Under <strong>"Sign-in method"</strong>, click <strong>"Add new provider"</strong>.</li>
+                        <li style="display: flex; align-items: flex-start; gap: 6px;"><span style="color: var(--accent-gold);">•</span> Choose <strong>"Email/Password"</strong>, turn on <strong>"Enable"</strong>, and click <strong>"Save"</strong>.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 style="color: var(--accent-gold); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 10px; font-weight: 600;">
+                        <span style="background: var(--accent-gold); color: #14110f; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold;">3</span>
+                        Allow Netlify Domain (Optional)
+                    </h4>
+                    <p style="color: var(--text-muted); margin-left: 2rem; font-size: 0.9rem;">
+                        For Google/popup integrations on Netlify, scroll down to <strong>"Authorized domains"</strong>, click <strong>"Add domain"</strong>, and add:<br>
+                        <code style="background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; color: var(--accent-gold); font-family: var(--font-mono); font-size: 0.8rem; margin-top: 0.35rem; display: inline-block;">flavoria-recipebook.netlify.app</code>
+                    </p>
+                </div>
+            </div>
+            
+            <div style="margin-top: 2rem; text-align: center;">
+                <button onclick="closeFirebaseGuideModal(event)" class="gold-btn btn-ripple" style="padding: 12px 36px; font-size: 0.95rem; font-weight: 600; letter-spacing: 0.05em; border-radius: 6px;">I Have Completed Setup</button>
+            </div>
+        </div>
+    </div>
+
     <!-- TOAST NOTIFICATION -->
     <div class="toast" id="toast">
         <div class="toast-icon"><i class="fas fa-check"></i></div>
@@ -2355,6 +2414,21 @@
 
         let currentUserDisplayName = "";
 
+        function showFirebaseSetupGuide() {
+            const modal = document.getElementById('firebase-guide-modal');
+            if (modal) {
+                modal.style.display = 'flex';
+            }
+        }
+
+        function closeFirebaseGuideModal(e) {
+            if (e) e.stopPropagation();
+            const modal = document.getElementById('firebase-guide-modal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
         async function handleAuth(e) {
             e.preventDefault();
             const formId = e.target.id;
@@ -2389,6 +2463,12 @@
                 showToast("Welcome to the Culinary Salon! 🍽️");
             } catch (err) {
                 console.error("Auth error: ", err);
+                if (err.code === 'auth/operation-not-allowed') {
+                    showFirebaseSetupGuide();
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    return;
+                }
                 showToast("Authentication failed: " + (err.message || "Invalid credentials"));
                 btn.innerHTML = originalText;
                 btn.disabled = false;
@@ -2402,6 +2482,10 @@
                 showToast("Welcome to the Culinary Salon! 🍽️");
             } catch (err) {
                 console.error("Google Auth error: ", err);
+                if (err.code === 'auth/operation-not-allowed' || err.code === 'auth/unauthorized-domain') {
+                    showFirebaseSetupGuide();
+                    return;
+                }
                 showToast("Google Sign-In failed: " + err.message);
             }
         }
@@ -2925,6 +3009,8 @@
         window.addIngredientRow = addIngredientRow;
         window.addStepRow = addStepRow;
         window.updateStepNumbers = updateStepNumbers;
+        window.showFirebaseSetupGuide = showFirebaseSetupGuide;
+        window.closeFirebaseGuideModal = closeFirebaseGuideModal;
         window.submitRecipe = submitRecipe;
     </script>
 </body>

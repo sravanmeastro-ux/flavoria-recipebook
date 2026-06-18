@@ -2667,7 +2667,7 @@
             const tagHTML = r.tags.slice(0,2).map(t => `<span class="tag-pill">${t}</span>`).join('');
             const imgSrc = r.image || 'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=800&q=82';
             return `
-                <div class="home-featured-card" onclick="openModal(${r.id})">
+                <div class="home-featured-card" onclick="openModal('${r.id}')">
                     <div class="img-area">
                         <img src="${imgSrc}" alt="${r.name}" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=800&q=82';">
                     </div>
@@ -2690,7 +2690,7 @@
             const tagHTML = r.tags.map(t => `<span class="tag-pill">${t}</span>`).join('');
             const imgSrc = r.image || 'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=800&q=82';
             return `
-                <div class="recipe-card" onclick="openModal(${r.id})">
+                <div class="recipe-card" onclick="openModal('${r.id}')">
                     <div class="img-area">
                         <img src="${imgSrc}" alt="${r.name}" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=800&q=82';">
                     </div>
@@ -2793,7 +2793,7 @@
 
         // === MODAL ===
         function openModal(id) {
-            const r = recipes.find(x => x.id === id);
+            const r = recipes.find(x => String(x.id) === String(id));
             if(!r) return;
             const modal = document.getElementById('recipe-modal');
             const contentBox = document.getElementById('modal-content');

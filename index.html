@@ -2433,9 +2433,11 @@
             e.preventDefault();
             const formId = e.target.id;
             const btn = e.target.querySelector('button');
-            const originalText = btn.innerHTML;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
-            btn.disabled = true;
+            const originalText = btn ? btn.innerHTML : 'Enter the Kitchen';
+            if (btn) {
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
+                btn.disabled = true;
+            }
 
             try {
                 if (formId === 'signin-form') {
@@ -2445,8 +2447,9 @@
                     try {
                         await signInWithEmailAndPassword(auth, email, password);
                     } catch (error) {
-                        // Intelligent fallback: if using pre-filled details or standard test user, create/register seamlessly!
-                        if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential' || error.code === 'auth/invalid-email' || error.code === 'auth/cannot-log-in') {
+                        // Intelligent fallback: auto-register only the default/seed 'chef@flavoria.com' if it doesn't exist yet, 
+                        // but require normal user creation for other customized or personal emails.
+                        if (email && email.toLowerCase() === 'chef@flavoria.com' && (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential')) {
                             await createUserWithEmailAndPassword(auth, email, password);
                         } else {
                             throw error;
@@ -2463,15 +2466,18 @@
                 showToast("Welcome to the Culinary Salon! 🍽️");
             } catch (err) {
                 console.error("Auth error: ", err);
-                if (err.code === 'auth/operation-not-allowed') {
+                const code = err && err.code;
+                const message = err && (err.message || err.toString());
+                if (code === 'auth/operation-not-allowed') {
                     showFirebaseSetupGuide();
+                } else {
+                    showToast("Authentication failed: " + (message || "Invalid credentials"));
+                }
+            } finally {
+                if (btn) {
                     btn.innerHTML = originalText;
                     btn.disabled = false;
-                    return;
                 }
-                showToast("Authentication failed: " + (err.message || "Invalid credentials"));
-                btn.innerHTML = originalText;
-                btn.disabled = false;
             }
         }
 
@@ -2664,21 +2670,29 @@
 
         // === RENDERERS ===
         function createHomeFeaturedCardHTML(r) {
-            const tagHTML = r.tags.slice(0,2).map(t => `<span class="tag-pill">${t}</span>`).join('');
+            if (!r) return '';
+            const tags = Array.isArray(r.tags) ? r.tags : [];
+            const tagHTML = tags.slice(0,2).map(t => `<span class="tag-pill">${t}</span>`).join('');
             const imgSrc = r.image || 'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=800&q=82';
+            const name = r.name || 'Untitled Recipe';
+            const prepTime = Number(r.prepTime) || 0;
+            const cookTime = Number(r.cookTime) || 0;
+            const rating = r.rating !== undefined && r.rating !== null ? r.rating : '5.0';
+            const cuisine = r.cuisine || 'International';
+
             return `
                 <div class="home-featured-card" onclick="openModal('${r.id}')">
                     <div class="img-area">
-                        <img src="${imgSrc}" alt="${r.name}" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=800&q=82';">
+                        <img src="${imgSrc}" alt="${name}" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=800&q=82';">
                     </div>
                     <div class="content">
                         <div class="meta">
-                            <span><i class="far fa-clock"></i> ${r.prepTime + r.cookTime}m</span>
-                            <span>★ ${r.rating}</span>
+                            <span><i class="far fa-clock"></i> ${prepTime + cookTime}m</span>
+                            <span>★ ${rating}</span>
                         </div>
-                        <h3 class="title">${r.name}</h3>
+                        <h3 class="title">${name}</h3>
                         <div class="tags">
-                            <span class="tag-pill" style="border-color:var(--accent-burgundy); color:var(--text-cream); background: var(--accent-burgundy); font-size: 8px; padding: 1px 6px;">${r.cuisine}</span>
+                            <span class="tag-pill" style="border-color:var(--accent-burgundy); color:var(--text-cream); background: var(--accent-burgundy); font-size: 8px; padding: 1px 6px;">${cuisine}</span>
                             ${tagHTML}
                         </div>
                     </div>
@@ -2687,28 +2701,38 @@
         }
 
         function createRecipeCardHTML(r) {
-            const tagHTML = r.tags.map(t => `<span class="tag-pill">${t}</span>`).join('');
+            if (!r) return '';
+            const tags = Array.isArray(r.tags) ? r.tags : [];
+            const tagHTML = tags.map(t => `<span class="tag-pill">${t}</span>`).join('');
             const imgSrc = r.image || 'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=800&q=82';
+            const name = r.name || 'Untitled Recipe';
+            const description = r.description || '';
+            const prepTime = Number(r.prepTime) || 0;
+            const cookTime = Number(r.cookTime) || 0;
+            const rating = r.rating !== undefined && r.rating !== null ? r.rating : '5.0';
+            const cuisine = r.cuisine || 'International';
+            const author = r.author || 'Chef';
+
             return `
                 <div class="recipe-card" onclick="openModal('${r.id}')">
                     <div class="img-area">
-                        <img src="${imgSrc}" alt="${r.name}" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=800&q=82';">
+                        <img src="${imgSrc}" alt="${name}" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=800&q=82';">
                     </div>
                     <div class="content">
                         <div class="meta">
-                            <span><i class="far fa-clock"></i> ${r.prepTime + r.cookTime}m</span>
-                            <span>★ ${r.rating}</span>
+                            <span><i class="far fa-clock"></i> ${prepTime + cookTime}m</span>
+                            <span>★ ${rating}</span>
                         </div>
-                        <h3 class="title">${r.name}</h3>
+                        <h3 class="title">${name}</h3>
                         <p style="font-size: 0.85rem; color: rgba(245, 240, 232, 0.6); margin-bottom: 0.75rem; height: 40px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.4; font-family: var(--font-body);">
-                            ${r.description}
+                            ${description}
                         </p>
                         <div class="tags">
-                            <span class="tag-pill" style="border-color:var(--accent-burgundy); color:var(--text-cream); background: var(--accent-burgundy)">${r.cuisine}</span>
+                            <span class="tag-pill" style="border-color:var(--accent-burgundy); color:var(--text-cream); background: var(--accent-burgundy)">${cuisine}</span>
                             ${tagHTML}
                         </div>
                         <div style="display:flex; justify-content:space-between; align-items:center; border-top: 1px solid rgba(212, 175, 55, 0.1); padding-top:1rem; margin-top:0.75rem">
-                            <span style="font-family: var(--font-accent); font-style:italic; font-size:0.85rem; color:rgba(245, 240, 232, 0.4)">by ${r.author}</span>
+                            <span style="font-family: var(--font-accent); font-style:italic; font-size:0.85rem; color:rgba(245, 240, 232, 0.4)">by ${author}</span>
                             <span style="color: var(--accent-gold); font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px;">View <i class="fas fa-arrow-right" style="font-size: 10px;"></i></span>
                         </div>
                     </div>
@@ -2798,44 +2822,66 @@
             const modal = document.getElementById('recipe-modal');
             const contentBox = document.getElementById('modal-content');
             
-            const ingHtml = r.ingredients.map(i => `<li onclick="this.classList.toggle('checked')"><span>${i.name}</span> <span style="color:var(--text-muted); font-family:var(--font-accent); font-style:italic;">${i.qty}</span></li>`).join('');
-            const stepHtml = r.steps.map(s => `<li>${s}</li>`).join('');
-            const tagHtml = r.tags.map(t => `<span class="tag-pill">${t}</span>`).join('');
+            const ingredients = Array.isArray(r.ingredients) ? r.ingredients : [];
+            const steps = Array.isArray(r.steps) ? r.steps : [];
+            const tags = Array.isArray(r.tags) ? r.tags : [];
+
+            const ingHtml = ingredients.map(i => {
+                if (!i) return '';
+                const nameText = typeof i === 'object' ? (i.name || '') : String(i);
+                const qtyText = typeof i === 'object' ? (i.qty || '') : '';
+                return `<li onclick="this.classList.toggle('checked')"><span>${nameText}</span> <span style="color:var(--text-muted); font-family:var(--font-accent); font-style:italic;">${qtyText}</span></li>`;
+            }).join('');
+            
+            const stepHtml = steps.map(s => s ? `<li>${s}</li>` : '').join('');
+            const tagHtml = tags.map(t => t ? `<span class="tag-pill">${t}</span>` : '').join('');
+
+            const name = r.name || 'Untitled Recipe';
+            const author = r.author || 'Chef';
+            const cuisine = r.cuisine || 'International';
+            const description = r.description || '';
+            const difficulty = r.difficulty || 'Medium';
+            const servings = r.servings !== undefined && r.servings !== null ? r.servings : '2';
+            const img = r.image || 'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=800&q=82';
+            
+            const prepTime = Number(r.prepTime) || 0;
+            const cookTime = Number(r.cookTime) || 0;
+            const totalTime = prepTime + cookTime;
 
             contentBox.innerHTML = `
                 <div class="close-modal" onclick="closeModal(event)"><i class="fas fa-times"></i></div>
                 <div class="modal-hero">
-                    <img src="${r.image || 'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=800&q=82'}" alt="${r.name}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=800&q=82';">
+                    <img src="${img}" alt="${name}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=800&q=82';">
                 </div>
                 <div class="modal-body">
                     <div style="text-align:center; margin-bottom: 2rem;">
                         <div class="tags" style="justify-content:center; margin-bottom:1rem;">
-                            <span class="tag-pill" style="border-color:var(--accent-burgundy); color:var(--text-cream); background: var(--accent-burgundy)">${r.cuisine}</span>
+                            <span class="tag-pill" style="border-color:var(--accent-burgundy); color:var(--text-cream); background: var(--accent-burgundy)">${cuisine}</span>
                             ${tagHtml}
                         </div>
-                        <h2 class="logo gold-text" style="font-size:3.5rem; line-height:1.1; margin-bottom:0.5rem;">${r.name}</h2>
-                        <p style="font-family:var(--font-accent); font-style:italic; font-size:1.2rem; color:var(--text-muted)">by ${r.author}</p>
+                        <h2 class="logo gold-text" style="font-size:3.5rem; line-height:1.1; margin-bottom:0.5rem;">${name}</h2>
+                        <p style="font-family:var(--font-accent); font-style:italic; font-size:1.2rem; color:var(--text-muted)">by ${author}</p>
                     </div>
                     
                     <div class="modal-meta-row">
                         <div style="text-align:center; flex:1">
                             <i class="far fa-clock" style="color:var(--accent-gold); font-size:1.5rem; margin-bottom:5px;"></i>
-                            <div style="font-weight:bold; font-size:1.1rem">${r.prepTime + r.cookTime} m</div>
+                            <div style="font-weight:bold; font-size:1.1rem">${totalTime} m</div>
                             <div style="font-size:0.8rem; color:var(--text-muted); text-transform:uppercase">Total Time</div>
                         </div>
                         <div style="text-align:center; flex:1; border-left:1px solid var(--glass-border); border-right:1px solid var(--glass-border)">
                             <i class="fas fa-user-friends" style="color:var(--accent-gold); font-size:1.5rem; margin-bottom:5px;"></i>
-                            <div style="font-weight:bold; font-size:1.1rem">${r.servings}</div>
+                            <div style="font-weight:bold; font-size:1.1rem">${servings}</div>
                             <div style="font-size:0.8rem; color:var(--text-muted); text-transform:uppercase">Servings</div>
                         </div>
                         <div style="text-align:center; flex:1;">
                             <i class="fas fa-burn" style="color:var(--accent-gold); font-size:1.5rem; margin-bottom:5px;"></i>
-                            <div style="font-weight:bold; font-size:1.1rem">${r.difficulty}</div>
+                            <div style="font-weight:bold; font-size:1.1rem">${difficulty}</div>
                             <div style="font-size:0.8rem; color:var(--text-muted); text-transform:uppercase">Difficulty</div>
                         </div>
                     </div>
                     
-                    <p style="font-size:1.1rem; line-height:1.8; margin-bottom: 3rem; text-align:center;">"${r.description}"</p>
+                    <p style="font-size:1.1rem; line-height:1.8; margin-bottom: 3rem; text-align:center;">"${description}"</p>
 
                     <div class="recipe-grid-2">
                         <div>
